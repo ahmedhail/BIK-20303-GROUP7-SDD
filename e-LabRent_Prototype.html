@@ -1,0 +1,3291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>e-LabRent prototype</title>
+    <style>
+      /* e-LabRent prototype styles. U1 = yellow, U2 = blue (same as the SDD diagrams). */
+
+      :root {
+        --ink: #06222e;
+        --ice: #dff1f7;
+        --line: #cfe3ea;
+        --bg: #f4fafc;
+        --muted: #4f6873;
+        --pink: #ff2e7e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0;
+      }
+      h3 {
+        font-size: 17px;
+        margin: 0 0 10px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      /* demo bar */
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 18px;
+        background: var(--ink);
+        color: #e3f2f7;
+      }
+      header .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.2;
+        margin-right: auto;
+      }
+      header .brand small {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        color: #9db7c1;
+      }
+      .logo {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        border-radius: 8px;
+        background: var(--pink);
+        color: #fff;
+        font-size: 14px;
+      }
+      header label,
+      .clock-label {
+        font-size: 13px;
+        font-weight: 400;
+        color: #9db7c1;
+        margin: 0;
+      }
+      header label select {
+        display: inline-block;
+        width: auto;
+        margin: 0 0 0 6px;
+      }
+      header select,
+      header button,
+      header label select {
+        min-height: 38px;
+        border-radius: 8px;
+        border: 1px solid #2b5566;
+        background: #0c2a36;
+        color: #e3f2f7;
+        padding: 0 10px;
+      }
+      #clock {
+        color: #fff;
+      }
+      header select.jump {
+        width: 120px;
+      }
+
+      /* menu and screen */
+      .layout {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        min-height: calc(100vh - 58px);
+      }
+      nav {
+        background: #fff;
+        border-right: 1px solid var(--line);
+        padding: 12px 8px;
+      }
+      nav button {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 40px;
+        border: 0;
+        background: none;
+        text-align: left;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      nav button:hover {
+        background: var(--ice);
+      }
+      nav button.on {
+        background: var(--ink);
+        color: #fff;
+        font-weight: 600;
+      }
+      nav small {
+        font-size: 11px;
+        opacity: 0.7;
+        white-space: nowrap;
+      }
+      .count {
+        background: var(--pink);
+        color: #fff;
+        border-radius: 99px;
+        padding: 1px 7px;
+      }
+      main {
+        padding: 22px 30px 60px;
+        max-width: 1240px;
+        min-width: 0;
+      }
+      @media (max-width: 820px) {
+        main {
+          padding: 16px;
+        }
+        .bar-row .name {
+          width: 120px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          display: flex;
+          overflow-x: auto;
+        }
+        nav button {
+          width: auto;
+          flex: none;
+        }
+        nav small {
+          display: none;
+        }
+      }
+
+      /* building blocks */
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: end;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .screen-id {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--ice);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 2px 8px;
+        color: var(--muted);
+      }
+      .ops {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .card {
+        overflow-x: auto;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+      }
+      .two {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .spread {
+        justify-content: space-between;
+        margin-top: 0;
+      }
+      .item {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .center {
+        text-align: center;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .kpi {
+        font-size: 30px;
+        font-weight: 600;
+      }
+      .big {
+        font-size: 24px;
+        font-weight: 600;
+        margin: 6px 0;
+      }
+      .gauge {
+        font-size: 52px;
+        font-weight: 600;
+        line-height: 1;
+        margin-right: 12px;
+      }
+      .qr {
+        margin: 10px 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      label input,
+      label select,
+      label textarea {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        min-height: 42px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--bg);
+        font-weight: 400;
+      }
+      label.check {
+        font-weight: 400;
+      }
+      label.check input {
+        display: inline;
+        width: auto;
+        min-height: 0;
+      }
+      input.number {
+        width: 90px;
+        min-height: 38px;
+        padding: 4px 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      textarea {
+        width: 100%;
+      }
+
+      button {
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button:hover {
+        background: var(--ice);
+      }
+      button.primary {
+        background: var(--pink);
+        border-color: var(--pink);
+        color: #fff;
+      }
+      button.danger {
+        color: #b42318;
+      }
+      button.small {
+        min-height: 40px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+
+      /* status badges and messages */
+      .badge {
+        display: inline-block;
+        border-radius: 99px;
+        padding: 2px 9px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        background: var(--ice);
+        color: var(--muted);
+      }
+      .badge.ok,
+      .alert.ok {
+        background: #dcf5e6;
+        color: #127a3e;
+      }
+      .badge.warn,
+      .alert.warn {
+        background: #fff1d6;
+        color: #9a5b00;
+      }
+      .badge.bad,
+      .alert.bad {
+        background: #fde4e1;
+        color: #b42318;
+      }
+      .badge.info {
+        background: #e2eafe;
+        color: #1d4ed8;
+      }
+      .badge.u1 {
+        background: #fff2cc;
+        border: 1px solid #d6b656;
+        color: #5b4600;
+      }
+      .badge.u2 {
+        background: #dae8fc;
+        border: 1px solid #6c8ebf;
+        color: #1f3c66;
+      }
+      .alert {
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+
+      /* booking tracker, bars and locker slots */
+      .track {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 8px 0;
+      }
+      .track span {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--ice);
+        color: var(--muted);
+      }
+      .track .done {
+        background: #dcf5e6;
+        color: #127a3e;
+      }
+      .track .now {
+        background: var(--ink);
+        color: #fff;
+      }
+      .track .stop {
+        background: #fde4e1;
+        color: #b42318;
+      }
+      .bar {
+        flex: 1;
+        height: 12px;
+        border-radius: 99px;
+        background: var(--ice);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+      }
+      .bar i.HIGH {
+        background: #b42318;
+      }
+      .bar i.MEDIUM {
+        background: #9a5b00;
+      }
+      .bar i.LOW {
+        background: #127a3e;
+      }
+      .bar-row {
+        flex-wrap: nowrap;
+      }
+      .bar-row .name {
+        width: 240px;
+        flex: none;
+        justify-content: flex-start;
+      }
+      .slots {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      }
+      .slot {
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+      }
+      .slot b {
+        display: block;
+        font-size: 22px;
+      }
+      .slot.OCCUPIED {
+        background: #fff2cc;
+        border-color: #d6b656;
+      }
+      .slot.UNLOCKED {
+        border-color: #127a3e;
+      }
+      .slot.FAULT {
+        background: #fde4e1;
+        border-color: #b42318;
+      }
+
+      @media print {
+        header,
+        nav,
+        button {
+          display: none;
+        }
+        .layout {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Demo bar: not part of the real system. It switches role and moves the clock. -->
+    <header>
+      <div class="brand">
+        <span class="logo">eL</span
+        ><span
+          >e-LabRent
+          <small
+            >FSKTM Lab Equipment Reservation &amp; Maintenance ·
+            prototype</small
+          ></span
+        >
+      </div>
+      <label
+        >Signed in as
+        <select id="role" onchange="switchRole(this.value)">
+          <option value="GUEST">Signed out (login)</option>
+          <option value="1">Student · Aina</option>
+          <option value="2">Student · Mei Ling</option>
+          <option value="3">Student · Daniel</option>
+          <option value="4">Supervisor · Dr. Rahman</option>
+          <option value="5">Lab technician · En. Hafiz</option>
+          <option value="6">Lab administrator · Pn. Siti</option>
+          <option value="KIOSK">Locker kiosk (U1)</option>
+        </select>
+      </label>
+      <span class="clock-label">Demo clock <b id="clock"></b></span>
+      <button onclick="advanceClock(1)">+1 h</button>
+      <button onclick="advanceClock(24)">+1 day</button>
+      <select
+        class="jump"
+        onchange="
+          jumpTo(this.value);
+          this.value = '';
+        "
+      >
+        <option value="">Jump to…</option>
+        <option value="16-14-30">Wed 16 Dec 14:30 · loans are overdue</option>
+        <option value="17-8-0">
+          Thu 17 Dec 08:00 · too early to collect #1021
+        </option>
+        <option value="17-8-45">
+          Thu 17 Dec 08:45 · pickup window of #1021
+        </option>
+        <option value="17-11-30">
+          Thu 17 Dec 11:30 · after the pickup window
+        </option>
+      </select>
+      <button onclick="resetDemo()">Reset</button>
+    </header>
+
+    <div class="layout">
+      <nav id="menu"></nav>
+      <main id="screen"></main>
+    </div>
+
+    <script>
+      // =====================================================================
+      // data.js - sample data and small helpers shared by every module.
+      // In the real system this data lives in the database (SDD Section 4.0).
+      // Here it is kept in memory; the Reset button reloads it.
+      // =====================================================================
+
+      const HOUR = 60 * 60 * 1000;
+      const DAY = 24 * HOUR;
+
+      // Build a timestamp in 2026: T(month, day, hour, minute)
+      function T(month, day, hour, minute = 0) {
+        return new Date(2026, month - 1, day, hour, minute).getTime();
+      }
+
+      let db; // all tables
+      let now; // the demo clock
+
+      function loadSampleData() {
+        now = T(12, 16, 9); // Wed 16 Dec 2026, 09:00
+
+        db = {
+          users: [
+            {
+              id: 1,
+              name: "Aina Sofea binti Rahim",
+              email: "aina@student.uthm.edu.my",
+              role: "STUDENT",
+              matric: "AI230145",
+              supervisorId: 4,
+            },
+            {
+              id: 2,
+              name: "Tan Mei Ling",
+              email: "meiling@student.uthm.edu.my",
+              role: "STUDENT",
+              matric: "AI230201",
+              supervisorId: 4,
+            },
+            {
+              id: 3,
+              name: "Daniel Hakim",
+              email: "daniel@student.uthm.edu.my",
+              role: "STUDENT",
+              matric: "AI230088",
+              supervisorId: 4,
+            },
+            {
+              id: 4,
+              name: "Dr. Rahman bin Ali",
+              email: "rahman@uthm.edu.my",
+              role: "SUPERVISOR",
+            },
+            {
+              id: 5,
+              name: "En. Hafiz Osman",
+              email: "hafiz@uthm.edu.my",
+              role: "TECHNICIAN",
+            },
+            {
+              id: 6,
+              name: "Pn. Siti Aminah",
+              email: "siti@uthm.edu.my",
+              role: "ADMIN",
+            },
+          ],
+          certificates: [
+            {
+              id: 1,
+              studentId: 1,
+              ref: "FSKTM-SC-2025-0412",
+              expiry: T(3, 31, 0) + 365 * DAY,
+              status: "VALID",
+            },
+            {
+              id: 2,
+              studentId: 2,
+              ref: "FSKTM-SC-2026-0031",
+              expiry: T(1, 31, 0) + 365 * DAY,
+              status: "VALID",
+            },
+            {
+              id: 3,
+              studentId: 3,
+              ref: "FSKTM-SC-2025-0377",
+              expiry: T(11, 30, 0),
+              status: "VALID",
+            }, // expired 30 Nov
+          ],
+          labs: [
+            { id: 1, name: "Networking Lab (G1)" },
+            { id: 2, name: "Electronics Lab (G2)" },
+            { id: 3, name: "Embedded Systems Lab (G3)" },
+          ],
+          // Policy values are data, not code (SDD DD-05). Admin edits them in UI-19.
+          categories: [
+            {
+              id: 1,
+              name: "Low value",
+              finePerDay: 2,
+              maxLoanDays: 3,
+              hourThreshold: 150,
+              faultThreshold: 3,
+              faultWindowDays: 30,
+            },
+            {
+              id: 2,
+              name: "Medium value",
+              finePerDay: 5,
+              maxLoanDays: 7,
+              hourThreshold: 100,
+              faultThreshold: 3,
+              faultWindowDays: 30,
+            },
+            {
+              id: 3,
+              name: "High value",
+              finePerDay: 10,
+              maxLoanDays: 2,
+              hourThreshold: 80,
+              faultThreshold: 2,
+              faultWindowDays: 30,
+            },
+          ],
+          equipment: [
+            {
+              id: 1,
+              name: "Oscilloscope DSO-X 2002A",
+              barcode: "FSKTM-EQ-0042",
+              categoryId: 2,
+              labId: 2,
+              status: "IN_USE",
+              hoursSinceService: 96,
+            },
+            {
+              id: 2,
+              name: "Logic Analyzer LA-16",
+              barcode: "FSKTM-EQ-0057",
+              categoryId: 2,
+              labId: 2,
+              status: "IN_USE",
+              hoursSinceService: 40,
+            },
+            {
+              id: 3,
+              name: "Cisco Router 2901 Kit",
+              barcode: "FSKTM-EQ-0103",
+              categoryId: 3,
+              labId: 1,
+              status: "RESERVED",
+              hoursSinceService: 30,
+            },
+            {
+              id: 4,
+              name: "Raspberry Pi 4 Kit",
+              barcode: "FSKTM-EQ-0211",
+              categoryId: 1,
+              labId: 3,
+              status: "AVAILABLE",
+              hoursSinceService: 20,
+            },
+            {
+              id: 5,
+              name: "Arduino Mega Starter Kit",
+              barcode: "FSKTM-EQ-0215",
+              categoryId: 1,
+              labId: 3,
+              status: "AVAILABLE",
+              hoursSinceService: 60,
+            },
+            {
+              id: 6,
+              name: "Function Generator AFG-2225",
+              barcode: "FSKTM-EQ-0061",
+              categoryId: 2,
+              labId: 2,
+              status: "UNDER_REPAIR",
+              hoursSinceService: 104,
+            },
+            {
+              id: 7,
+              name: "Thermal Camera FLIR C5",
+              barcode: "FSKTM-EQ-0130",
+              categoryId: 3,
+              labId: 1,
+              status: "MAINTENANCE_DUE",
+              hoursSinceService: 82,
+            },
+            {
+              id: 8,
+              name: "Digital Multimeter UT61E",
+              barcode: "FSKTM-EQ-0019",
+              categoryId: 1,
+              labId: 2,
+              status: "AVAILABLE",
+              hoursSinceService: 12,
+            },
+            {
+              id: 9,
+              name: "Bench Power Supply PS-305",
+              barcode: "FSKTM-EQ-0007",
+              categoryId: 1,
+              labId: 2,
+              status: "RETIRED",
+              hoursSinceService: 0,
+            },
+          ],
+          // Smart locker LCK-G2-01 (U1): six slots. Slot 3 holds booking #1021, slot 6 is faulty.
+          slots: [1, 2, 3, 4, 5, 6].map((n) => ({
+            id: n,
+            no: n,
+            status: n === 3 ? "OCCUPIED" : n === 6 ? "FAULT" : "LOCKED",
+            equipmentId: n === 3 ? 3 : null,
+          })),
+          bookings: [],
+          steps: [],
+          passes: [],
+          fines: [],
+          accessLogs: [],
+          failures: [],
+          usage: [],
+          riskScores: [],
+          alerts: [],
+          tasks: [],
+          checklist: [],
+          notifications: [],
+        };
+
+        // Past bookings, used by the reports (UI-21): [student, equipment, month, day, startHour, endHour, hoursLate]
+        const history = [
+          [1, 4, 11, 3, 9, 13, 0],
+          [2, 1, 11, 5, 10, 15, 2],
+          [1, 5, 11, 9, 14, 17, 0],
+          [3, 2, 11, 12, 9, 12, 26],
+          [2, 3, 11, 16, 10, 14, 0],
+          [1, 1, 11, 19, 9, 16, 5],
+          [2, 8, 11, 24, 13, 17, 0],
+          [3, 7, 11, 26, 10, 13, 0],
+          [1, 2, 12, 1, 9, 13, 0],
+          [2, 4, 12, 3, 14, 18, 30],
+          [1, 6, 12, 7, 9, 12, 0],
+          [3, 1, 12, 9, 10, 15, 4],
+          [2, 5, 12, 11, 9, 11, 0],
+        ];
+        history.forEach(([sid, eid, m, d, h1, h2, late], i) => {
+          const b = addBooking(
+            1001 + i,
+            sid,
+            eid,
+            T(m, d, h1),
+            T(m, d, h2),
+            "Lab coursework",
+            "CLOSED",
+          );
+          b.releasedAt = b.start;
+          b.returnedAt = b.end + late * HOUR;
+          addSteps(b.id, "APPROVED", "APPROVED");
+          db.usage.push({
+            equipmentId: eid,
+            bookingId: b.id,
+            hours: (b.returnedAt - b.start) / HOUR,
+            at: b.returnedAt,
+          });
+          if (late) {
+            const rate = categoryOf(findById("equipment", eid)).finePerDay;
+            db.fines.push({
+              id: db.fines.length + 1,
+              bookingId: b.id,
+              overdueHours: late,
+              amount: Math.ceil(late / 24) * rate,
+              status: ["PAID", "UNPAID", "WAIVED", "PAID", "UNPAID"][i % 5],
+              at: b.returnedAt,
+            });
+          }
+        });
+
+        // The situation on the demo morning
+        let b = addBooking(
+          1019,
+          1,
+          1,
+          T(12, 16, 8, 30),
+          T(12, 16, 12, 30),
+          "FYP signal measurements",
+          "ACTIVE",
+        );
+        b.releasedAt = b.start;
+        addSteps(1019, "APPROVED", "APPROVED");
+        b = addBooking(
+          1020,
+          2,
+          2,
+          T(12, 16, 8),
+          T(12, 16, 12),
+          "Digital systems lab 4",
+          "ACTIVE",
+        );
+        b.releasedAt = b.start;
+        addSteps(1020, "APPROVED", "APPROVED");
+        addBooking(
+          1021,
+          2,
+          3,
+          T(12, 17, 9),
+          T(12, 17, 13),
+          "Routing protocols assignment",
+          "APPROVED",
+        );
+        addSteps(1021, "APPROVED", "APPROVED");
+        generatePass(1021);
+        addBooking(
+          1022,
+          1,
+          4,
+          T(12, 16, 14),
+          T(12, 16, 17),
+          "IoT sensor prototype",
+          "PENDING_TECHNICIAN",
+        );
+        addSteps(1022, "APPROVED", "PENDING");
+        addBooking(
+          1023,
+          2,
+          1,
+          T(12, 18, 10),
+          T(12, 18, 12),
+          "Signals lab practice",
+          "APPROVED",
+        );
+        addSteps(1023, "APPROVED", "APPROVED");
+        generatePass(1023);
+        addBooking(
+          1025,
+          2,
+          5,
+          T(12, 16, 15),
+          T(12, 16, 18),
+          "Microcontroller mini project",
+          "PENDING_SUPERVISOR",
+        );
+        addSteps(1025, "PENDING", "PENDING");
+
+        db.accessLogs.push({
+          slotId: 3,
+          event: "LOAD",
+          result: "SUCCESS",
+          reason: "",
+          at: T(12, 16, 8, 10),
+        });
+        db.accessLogs.push({
+          slotId: 6,
+          event: "FAULT",
+          result: "FAILED",
+          reason: "Door sensor",
+          at: T(12, 15, 17),
+        });
+
+        db.failures.push({
+          id: 1,
+          equipmentId: 1,
+          description: "Channel 2 probe intermittent",
+          severity: "LOW",
+          at: T(12, 2, 14),
+        });
+        db.failures.push({
+          id: 2,
+          equipmentId: 6,
+          description: "No output on CH1 above 10 MHz",
+          severity: "HIGH",
+          at: T(12, 10, 12),
+        });
+        db.failures.push({
+          id: 3,
+          equipmentId: 7,
+          description: "Image freezes after 5 minutes",
+          severity: "MEDIUM",
+          at: T(11, 25, 15),
+        });
+        db.failures.push({
+          id: 4,
+          equipmentId: 7,
+          description: "Battery drains quickly",
+          severity: "MEDIUM",
+          at: T(12, 8, 11),
+        });
+
+        db.tasks.push({
+          id: 1,
+          equipmentId: 6,
+          failureId: 2,
+          alertId: null,
+          type: "CORRECTIVE",
+          assignedTo: 5,
+          status: "IN_PROGRESS",
+          due: T(12, 13, 0),
+        });
+        [
+          "Reproduce fault",
+          "Repair or replace part",
+          "Functional test",
+          "Safety check",
+        ].forEach((text, i) =>
+          db.checklist.push({
+            id: i + 1,
+            taskId: 1,
+            text,
+            result: i < 2 ? "PASS" : "PENDING",
+          }),
+        );
+
+        db.riskScores.push({
+          id: 1,
+          equipmentId: 7,
+          u: 1,
+          f: 1,
+          score: 100,
+          level: "HIGH",
+          at: T(12, 15, 12),
+        });
+        db.alerts.push({
+          id: 1,
+          equipmentId: 7,
+          scoreId: 1,
+          status: "NEW",
+          at: T(12, 15, 12),
+          reason: "hours since service 82 ≥ 80 and 2 faults in 30 days ≥ 2",
+        });
+
+        runTimeEvents();
+      }
+
+      // ---- small helpers used everywhere ------------------------------------
+
+      function findById(table, id) {
+        return db[table].find((row) => row.id === id);
+      }
+      function nextId(table) {
+        return Math.max(0, ...db[table].map((row) => row.id || 0)) + 1;
+      }
+      function categoryOf(eq) {
+        return findById("categories", eq.categoryId);
+      }
+      function equipmentOf(booking) {
+        return findById("equipment", booking.equipmentId);
+      }
+      function passOf(bookingId) {
+        return db.passes.find((p) => p.bookingId === bookingId);
+      }
+      function fineOf(bookingId) {
+        return db.fines.find((f) => f.bookingId === bookingId);
+      }
+
+      // Business rules report a problem by throwing its rule code, e.g. fail('CONFLICT').
+      function fail(code) {
+        throw new Error(code);
+      }
+
+      function addBooking(
+        id,
+        studentId,
+        equipmentId,
+        start,
+        end,
+        purpose,
+        status,
+      ) {
+        const b = {
+          id,
+          studentId,
+          equipmentId,
+          start,
+          end,
+          purpose,
+          status,
+          releasedAt: null,
+          returnedAt: null,
+          reminded: false,
+        };
+        db.bookings.push(b);
+        return b;
+      }
+
+      // Every booking has two approval steps: 1 = supervisor, 2 = technician or admin
+      function addSteps(bookingId, step1, step2) {
+        db.steps.push({
+          id: nextId("steps"),
+          bookingId,
+          order: 1,
+          decision: step1,
+          remarks: "",
+          by: null,
+          at: null,
+        });
+        db.steps.push({
+          id: nextId("steps"),
+          bookingId,
+          order: 2,
+          decision: step2,
+          remarks: "",
+          by: null,
+          at: null,
+        });
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // booking.js - SS3 Booking and Scheduling (SDD Section 5.1)
+      // BookingService, EligibilityService and SchedulerService
+      // =====================================================================
+
+      // Bookings in these states hold the equipment for their time window
+      const HOLDING_STATES = [
+        "PENDING_SUPERVISOR",
+        "PENDING_TECHNICIAN",
+        "APPROVED",
+        "ACTIVE",
+        "OVERDUE",
+      ];
+
+      // EligibilityService.validate - FR-02: the student needs a valid safety certificate
+      function validate(studentId, bookingEnd) {
+        const certs = db.certificates.filter((c) => c.studentId === studentId);
+        if (certs.length === 0) return "NO_CERTIFICATE";
+        const latest = certs.sort((a, b) => b.expiry - a.expiry)[0];
+        if (latest.status !== "VALID" || latest.expiry < bookingEnd)
+          return "CERTIFICATE_EXPIRED_OR_REVOKED";
+        return "OK";
+      }
+
+      // Bookings of one item that overlap the window [start, end)
+      function overlapping(equipmentId, start, end) {
+        return db.bookings.filter(
+          (b) =>
+            b.equipmentId === equipmentId &&
+            HOLDING_STATES.includes(b.status) &&
+            b.start < end &&
+            b.end > start,
+        );
+      }
+
+      // BookingService.checkConflict - integrity rule "no double booking"
+      function checkConflict(equipmentId, start, end) {
+        return overlapping(equipmentId, start, end).length > 0;
+      }
+
+      // Suggest the next start time with a free window of the same length
+      function nextFreeStart(equipmentId, start, end) {
+        const length = end - start;
+        let s = start;
+        while (checkConflict(equipmentId, s, s + length)) {
+          s = Math.max(
+            ...overlapping(equipmentId, s, s + length).map((b) => b.end),
+          );
+        }
+        return s;
+      }
+
+      // Equipment.isAvailable - bookable status and no overlapping booking
+      function isAvailable(eq, start, end) {
+        return (
+          !["UNDER_REPAIR", "MAINTENANCE_DUE", "RETIRED"].includes(eq.status) &&
+          !checkConflict(eq.id, start, end)
+        );
+      }
+
+      // BookingService.createBooking - FR-03, FR-04, FR-05
+      function createBooking(studentId, equipmentId, start, end, purpose) {
+        const eq = findById("equipment", equipmentId);
+        if (!(end > start) || start < now) fail("INVALID_PERIOD");
+        if (!purpose.trim()) fail("PURPOSE_REQUIRED");
+        if (["UNDER_REPAIR", "MAINTENANCE_DUE", "RETIRED"].includes(eq.status))
+          fail("NOT_BOOKABLE");
+        if ((end - start) / DAY > categoryOf(eq).maxLoanDays)
+          fail("EXCEEDS_MAX_LOAN");
+        const eligibility = validate(studentId, end);
+        if (eligibility !== "OK") fail(eligibility);
+        if (checkConflict(equipmentId, start, end)) fail("CONFLICT"); // re-checked inside the DB transaction
+
+        const b = addBooking(
+          nextId("bookings"),
+          studentId,
+          equipmentId,
+          start,
+          end,
+          purpose.trim(),
+          "PENDING_SUPERVISOR",
+        );
+        addSteps(b.id, "PENDING", "PENDING");
+        const student = findById("users", studentId);
+        notify(
+          student.supervisorId,
+          "APPROVAL",
+          `New booking request #${b.id} from ${student.name}.`,
+        );
+        notify(
+          studentId,
+          "APPROVAL",
+          `Booking #${b.id} submitted: waiting for your supervisor.`,
+        );
+        return b;
+      }
+
+      // BookingService.cancelBooking - only the owner, only before collection
+      function cancelBooking(bookingId, studentId) {
+        const b = findById("bookings", bookingId);
+        if (b.studentId !== studentId) fail("NOT_OWNER");
+        if (
+          !["PENDING_SUPERVISOR", "PENDING_TECHNICIAN", "APPROVED"].includes(
+            b.status,
+          )
+        )
+          fail("CANNOT_CANCEL");
+        b.status = "CANCELLED";
+        const pass = passOf(b.id);
+        if (pass) pass.status = "REVOKED";
+      }
+
+      // SchedulerService.runTimeEvents - runs every 15 minutes (A-15); here, whenever the demo clock moves
+      function runTimeEvents() {
+        const events = [];
+        for (const b of db.bookings) {
+          const pass = passOf(b.id);
+          if (b.status === "APPROVED" && pass && pass.validUntil < now) {
+            // not collected in time
+            b.status = "EXPIRED";
+            pass.status = "EXPIRED";
+            notify(
+              b.studentId,
+              "APPROVAL",
+              `Booking #${b.id} expired: not collected in time.`,
+            );
+            events.push(`Booking #${b.id} expired`);
+          }
+          if (b.status === "ACTIVE" && b.end < now) {
+            // late
+            b.status = "OVERDUE";
+            notify(
+              b.studentId,
+              "OVERDUE",
+              `${equipmentOf(b).name} is overdue (booking #${b.id}). Fines apply.`,
+            );
+            events.push(`Booking #${b.id} is now overdue`);
+          }
+          if (b.status === "ACTIVE" && !b.reminded && b.end - now <= DAY) {
+            // 24 h reminder
+            notify(
+              b.studentId,
+              "RETURN_REMINDER",
+              `Return ${equipmentOf(b).name} by ${formatTime(b.end)}.`,
+            );
+            b.reminded = true;
+          }
+        }
+        for (const c of db.certificates) {
+          if (c.status === "VALID" && c.expiry < now) {
+            c.status = "EXPIRED";
+            events.push(`Certificate ${c.ref} expired`);
+          }
+        }
+        return events;
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // approval.js - SS4 Approval Workflow and access pass (SDD Section 5.1)
+      // ApprovalService and PassService
+      // =====================================================================
+
+      // ApprovalService.recordDecision - FR-06, FR-07
+      function recordDecision(stepId, approverId, decision, remarks) {
+        const step = findById("steps", stepId);
+        const booking = findById("bookings", step.bookingId);
+        const approver = findById("users", approverId);
+        const student = findById("users", booking.studentId);
+
+        if (step.decision !== "PENDING") fail("ALREADY_DECIDED");
+        if (step.order === 1 && approverId !== student.supervisorId)
+          fail("NOT_AUTHORISED");
+        if (
+          step.order === 2 &&
+          !["TECHNICIAN", "ADMIN"].includes(approver.role)
+        )
+          fail("NOT_AUTHORISED");
+        // Step 2 can only be decided after the supervisor approved step 1
+        const step1 = db.steps.find((s) => s.bookingId === booking.id && s.order === 1);
+        if (step.order === 2 && step1.decision !== "APPROVED") fail("OUT_OF_ORDER");
+        if (decision === "REJECTED" && !remarks.trim())
+          fail("REMARKS_REQUIRED");
+
+        step.decision = decision;
+        step.remarks = remarks.trim();
+        step.by = approverId;
+        step.at = now;
+
+        if (decision === "REJECTED") {
+          booking.status = "REJECTED";
+          notify(
+            booking.studentId,
+            "APPROVAL",
+            `Booking #${booking.id} rejected: ${step.remarks}`,
+          );
+        } else if (step.order === 1) {
+          booking.status = "PENDING_TECHNICIAN";
+          notifyRole(
+            "TECHNICIAN",
+            "APPROVAL",
+            `Request #${booking.id} awaiting final approval.`,
+          );
+        } else {
+          booking.status = "APPROVED";
+          generatePass(booking.id);
+          notify(
+            booking.studentId,
+            "APPROVAL",
+            `Booking #${booking.id} approved: confirmation and QR pass are ready.`,
+          );
+          notifyRole(
+            "TECHNICIAN",
+            "LOCKER",
+            `Load ${equipmentOf(booking).name} into the locker for booking #${booking.id}.`,
+          );
+        }
+      }
+
+      // Stand-in for HMAC-SHA256 with the server's secret key (DD-04).
+      // Any change to the nonce or booking gives a different signature.
+      function sign(text) {
+        let h = 7;
+        for (const ch of "SERVER_SECRET|" + text)
+          h = (h * 31 + ch.charCodeAt(0)) % 1000000007;
+        return h.toString(36);
+      }
+
+      // PassService.generatePass - QR token = random nonce + "." + signature; valid start-30 min to start+2 h (A-14)
+      function generatePass(bookingId) {
+        const booking = findById("bookings", bookingId);
+        const nonce = Math.random().toString(36).slice(2, 12);
+        const pass = {
+          id: nextId("passes"),
+          bookingId,
+          status: "ACTIVE",
+          validFrom: booking.start - 30 * 60 * 1000,
+          validUntil: booking.start + 2 * HOUR,
+        };
+        pass.token = nonce + "." + sign(nonce + "|" + bookingId);
+        db.passes.push(pass);
+        return pass;
+      }
+
+      // PassService.verifyToken - checks signature, status and time window
+      function verifyToken(token) {
+        const [nonce, signature] = token.trim().split(".");
+        if (!nonce || !signature) return { ok: false, reason: "MALFORMED" };
+        const pass = db.passes.find((p) => p.token.startsWith(nonce + "."));
+        if (!pass) return { ok: false, reason: "UNKNOWN_PASS" };
+        if (sign(nonce + "|" + pass.bookingId) !== signature)
+          return { ok: false, reason: "BAD_SIGNATURE" };
+        if (pass.status !== "ACTIVE")
+          return { ok: false, reason: "PASS_" + pass.status };
+        if (now < pass.validFrom) return { ok: false, reason: "TOO_EARLY" };
+        if (now > pass.validUntil) return { ok: false, reason: "EXPIRED" };
+        return {
+          ok: true,
+          pass,
+          booking: findById("bookings", pass.bookingId),
+        };
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // locker.js - SS7 Smart Locker Integration, upgrade U1 (SDD Section 5.2)
+      // LockerGateway talks to the locker controller over its API.
+      // =====================================================================
+
+      let controllerOffline = false; // demo switch: "Simulate controller not responding"
+
+      // LockerGateway.sendUnlock - asks the controller to open a slot; true when it acknowledges
+      function sendUnlock(slotId) {
+        return !controllerOffline;
+      }
+
+      // LockerGateway.logAccess - every locker event is recorded (FR-15)
+      function logAccess(slotId, event, result, reason = "") {
+        db.accessLogs.push({ slotId, event, result, reason, at: now });
+      }
+
+      // LockerGateway.validateScan - student scans the QR pass at the kiosk (SD-03)
+      function validateScan(token, slotId) {
+        const slot = findById("slots", slotId);
+        const check = verifyToken(token);
+        if (!check.ok) {
+          logAccess(slotId, "DENIED", "FAILED", check.reason);
+          return { ok: false, reason: check.reason };
+        }
+        const { pass, booking } = check;
+        if (
+          slot.status !== "OCCUPIED" ||
+          slot.equipmentId !== booking.equipmentId
+        ) {
+          logAccess(slotId, "DENIED", "FAILED", "WRONG_SLOT");
+          return { ok: false, reason: "WRONG_SLOT" };
+        }
+        if (!sendUnlock(slotId)) {
+          slot.status = "FAULT";
+          logAccess(slotId, "FAULT", "FAILED", "NO_ACK");
+          notifyRole(
+            "TECHNICIAN",
+            "LOCKER",
+            `Locker fault at slot ${slot.no}.`,
+          );
+          return { ok: false, reason: "LOCKER_UNAVAILABLE" };
+        }
+        slot.status = "UNLOCKED";
+        slot.equipmentId = null;
+        pass.status = "USED";
+        booking.status = "ACTIVE";
+        booking.releasedAt = now;
+        equipmentOf(booking).status = "IN_USE";
+        logAccess(slotId, "RELEASE", "SUCCESS");
+        notify(
+          booking.studentId,
+          "LOCKER",
+          `${equipmentOf(booking).name} released. Due ${formatTime(booking.end)}.`,
+        );
+        return { ok: true, slot, booking };
+      }
+
+      // LockerGateway.loadSlot - technician places an approved item in an empty slot (DD-08: item becomes RESERVED)
+      function loadSlot(slotId, bookingId) {
+        const slot = findById("slots", slotId);
+        const booking = findById("bookings", bookingId);
+        if (booking.status !== "APPROVED") fail("NOT_APPROVED");
+        if (slot.status !== "LOCKED") fail("SLOT_BUSY");
+        if (!sendUnlock(slotId)) {
+          slot.status = "FAULT";
+          fail("LOCKER_UNAVAILABLE");
+        }
+        slot.status = "UNLOCKED";
+        slot.equipmentId = booking.equipmentId;
+        equipmentOf(booking).status = "RESERVED";
+        logAccess(slotId, "LOAD", "SUCCESS");
+      }
+
+      // LockerGateway.onDoorEvent - the door sensor reports the door closed
+      function onDoorEvent(slotId, itemInside) {
+        const slot = findById("slots", slotId);
+        if (slot.status === "UNLOCKED")
+          slot.status = itemInside ? "OCCUPIED" : "LOCKED";
+      }
+
+      // Technician clears a faulty slot after a successful self-test
+      function resetSlot(slotId) {
+        const slot = findById("slots", slotId);
+        slot.status = "LOCKED";
+        slot.equipmentId = null;
+        logAccess(slotId, "RESET", "SUCCESS");
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // returns.js - SS5 Return and Fine Management (SDD Section 5.3)
+      // ReturnService and FineService
+      // =====================================================================
+
+      // FineService.computeFine - FR-10: overdue hours rounded up to whole days x category daily rate
+      function computeFine(booking) {
+        if (booking.returnedAt <= booking.end) return null;
+        const overdueHours = Math.ceil(
+          (booking.returnedAt - booking.end) / HOUR,
+        );
+        const days = Math.ceil(overdueHours / 24);
+        const fine = {
+          id: nextId("fines"),
+          bookingId: booking.id,
+          overdueHours,
+          amount: days * categoryOf(equipmentOf(booking)).finePerDay,
+          status: "UNPAID",
+          at: now,
+        };
+        db.fines.push(fine);
+        notify(
+          booking.studentId,
+          "FINE",
+          `Late return fine RM${fine.amount.toFixed(2)} for booking #${booking.id}.`,
+        );
+        return fine;
+      }
+
+      // ReturnService.processReturn - technician scans the item back in (SD-04)
+      function processReturn(barcode, condition, severity, description) {
+        const eq = db.equipment.find((e) => e.barcode === barcode.trim());
+        if (!eq) fail("UNKNOWN_BARCODE");
+        const booking = db.bookings.find(
+          (b) =>
+            b.equipmentId === eq.id && ["ACTIVE", "OVERDUE"].includes(b.status),
+        );
+        if (!booking) fail("NO_ACTIVE_LOAN");
+        if (condition === "FAULTY" && (!severity || !description.trim()))
+          fail("FAULT_DETAILS_REQUIRED");
+
+        booking.returnedAt = now;
+        const fine = computeFine(booking);
+        const hours = Math.round(((now - booking.releasedAt) / HOUR) * 10) / 10;
+        recordUsage(eq, booking.id, hours); // U2 input
+
+        let task = null;
+        if (condition === "FAULTY") {
+          const failure = {
+            id: nextId("failures"),
+            equipmentId: eq.id,
+            description: description.trim(),
+            severity,
+            at: now,
+          };
+          db.failures.push(failure);
+          eq.status = "UNDER_REPAIR";
+          task = createTask(eq.id, "CORRECTIVE", failure.id, null);
+        }
+        const risk = evaluate(eq); // U2: always evaluated
+        if (condition === "GOOD" && eq.status !== "MAINTENANCE_DUE")
+          eq.status = "AVAILABLE";
+        booking.status = "CLOSED";
+        logAccess(null, "RETURN", "SUCCESS");
+        return { eq, booking, fine, hours, risk, task };
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // maintenance.js - SS6 Maintenance Management (SDD Section 5.4)
+      // MaintenanceService: tasks, checklists and fault records
+      // =====================================================================
+
+      const CHECKLISTS = {
+        CORRECTIVE: [
+          "Reproduce fault",
+          "Repair or replace part",
+          "Functional test",
+          "Safety check",
+        ],
+        PREVENTIVE: [
+          "Clean and inspect",
+          "Calibrate",
+          "Check wear parts",
+          "Functional test",
+        ],
+      };
+
+      // MaintenanceService.createTask - a task with its checklist (FR-12)
+      function createTask(equipmentId, type, failureId, alertId) {
+        const task = {
+          id: nextId("tasks"),
+          equipmentId,
+          failureId,
+          alertId,
+          type,
+          assignedTo: null,
+          status: "OPEN",
+          due: now + (type === "CORRECTIVE" ? 3 : 7) * DAY,
+        };
+        db.tasks.push(task);
+        for (const text of CHECKLISTS[type])
+          db.checklist.push({
+            id: nextId("checklist"),
+            taskId: task.id,
+            text,
+            result: "PENDING",
+          });
+        notifyRole(
+          "TECHNICIAN",
+          "MAINTENANCE",
+          `New ${type.toLowerCase()} task #${task.id} for ${findById("equipment", equipmentId).name}.`,
+        );
+        return task;
+      }
+
+      // MaintenanceService.logFault - technician reports a fault outside a return (FR-11)
+      function logFault(equipmentId, description, severity) {
+        const eq = findById("equipment", equipmentId);
+        if (!description.trim() || !severity) fail("FAULT_DETAILS_REQUIRED");
+        const failure = {
+          id: nextId("failures"),
+          equipmentId,
+          description: description.trim(),
+          severity,
+          at: now,
+        };
+        db.failures.push(failure);
+        if (["AVAILABLE", "MAINTENANCE_DUE"].includes(eq.status))
+          eq.status = "UNDER_REPAIR";
+        return createTask(equipmentId, "CORRECTIVE", failure.id, null);
+      }
+
+      // MaintenanceService.startTask
+      function startTask(taskId, technicianId) {
+        const task = findById("tasks", taskId);
+        if (task.status !== "OPEN") fail("NOT_OPEN");
+        task.status = "IN_PROGRESS";
+        task.assignedTo = technicianId;
+        const eq = findById("equipment", task.equipmentId);
+        if (eq.status === "MAINTENANCE_DUE") eq.status = "UNDER_REPAIR";
+        if (task.alertId) findById("alerts", task.alertId).status = "SCHEDULED";
+      }
+
+      // MaintenanceService.completeTask - every checklist item must PASS (FR-13)
+      function completeTask(taskId) {
+        const task = findById("tasks", taskId);
+        const items = db.checklist.filter((c) => c.taskId === taskId);
+        if (task.status !== "IN_PROGRESS") fail("NOT_IN_PROGRESS");
+        if (items.some((i) => i.result === "PENDING"))
+          fail("CHECKLIST_INCOMPLETE");
+        if (items.some((i) => i.result === "FAIL")) fail("CHECKLIST_FAILED");
+        task.status = "COMPLETED";
+        if (task.alertId) findById("alerts", task.alertId).status = "CLOSED";
+        const eq = findById("equipment", task.equipmentId);
+        eq.hoursSinceService = 0;
+        const stillOpen = db.tasks.some(
+          (t) =>
+            t.equipmentId === eq.id &&
+            ["OPEN", "IN_PROGRESS"].includes(t.status),
+        );
+        if (!stillOpen) eq.status = "AVAILABLE";
+      }
+
+      // MaintenanceService.countRecentFailures - used by the predictive engine (U2)
+      function countRecentFailures(equipmentId, days) {
+        return db.failures.filter(
+          (f) => f.equipmentId === equipmentId && f.at >= now - days * DAY,
+        ).length;
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // predictive.js - SS8 Predictive Maintenance, upgrade U2 (SDD Section 5.5)
+      // PredictiveEngine
+      // =====================================================================
+
+      // PredictiveEngine.recordUsage - adds the hours of one loan
+      function recordUsage(eq, bookingId, hours) {
+        db.usage.push({ equipmentId: eq.id, bookingId, hours, at: now });
+        eq.hoursSinceService += hours;
+      }
+
+      // PredictiveEngine.computeRisk - score = 100 x (0.5u + 0.5f), both parts capped at 1
+      function computeRisk(eq) {
+        const cat = categoryOf(eq);
+        const faults = countRecentFailures(eq.id, cat.faultWindowDays);
+        const u = Math.min(eq.hoursSinceService / cat.hourThreshold, 1);
+        const f = Math.min(faults / cat.faultThreshold, 1);
+        const score = Math.round(100 * (0.5 * u + 0.5 * f) * 100) / 100;
+        const level = score >= 75 ? "HIGH" : score >= 50 ? "MEDIUM" : "LOW";
+        const crossed =
+          eq.hoursSinceService >= cat.hourThreshold ||
+          faults >= cat.faultThreshold;
+        return { u, f, faults, score, level, crossed };
+      }
+
+      // PredictiveEngine.evaluate - saves a RiskScore; raises an alert when a threshold is crossed
+      function evaluate(eq) {
+        const r = computeRisk(eq);
+        const saved = {
+          id: nextId("riskScores"),
+          equipmentId: eq.id,
+          u: r.u,
+          f: r.f,
+          score: r.score,
+          level: r.level,
+          at: now,
+        };
+        db.riskScores.push(saved);
+
+        const openAlert = db.alerts.some(
+          (a) => a.equipmentId === eq.id && a.status !== "CLOSED",
+        );
+        saved.alertRaised = r.crossed && !openAlert;
+        if (saved.alertRaised) {
+          const cat = categoryOf(eq);
+          const reasons = [];
+          if (eq.hoursSinceService >= cat.hourThreshold)
+            reasons.push(
+              `hours since service ${eq.hoursSinceService} ≥ ${cat.hourThreshold}`,
+            );
+          if (r.faults >= cat.faultThreshold)
+            reasons.push(
+              `${r.faults} faults in ${cat.faultWindowDays} days ≥ ${cat.faultThreshold}`,
+            );
+          db.alerts.push({
+            id: nextId("alerts"),
+            equipmentId: eq.id,
+            scoreId: saved.id,
+            status: "NEW",
+            at: now,
+            reason: reasons.join(" and "),
+          });
+          if (eq.status !== "UNDER_REPAIR") eq.status = "MAINTENANCE_DUE";
+          notifyRole(
+            "TECHNICIAN",
+            "MAINTENANCE",
+            `${eq.name}: risk ${r.score} (${r.level}). Maintenance due.`,
+          );
+        }
+        return saved;
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // reports.js - SS2 notifications and administration reports (SDD Section 5.6)
+      // NotificationService and ReportService
+      // =====================================================================
+
+      // NotificationService.notify - in-app message to one user (FR-14)
+      function notify(userId, type, message) {
+        db.notifications.push({
+          id: nextId("notifications"),
+          userId,
+          type,
+          message,
+          read: false,
+          at: now,
+        });
+      }
+
+      // NotificationService.notifyRole - message to every user with a role
+      function notifyRole(role, type, message) {
+        db.users
+          .filter((u) => u.role === role)
+          .forEach((u) => notify(u.id, type, message));
+      }
+
+      function inMonth(time, year, month) {
+        const d = new Date(time);
+        return d.getFullYear() === year && d.getMonth() + 1 === month;
+      }
+
+      // ReportService.usageReport - FR-17: loans, hours and faults per item for one month
+      function usageReport(year, month) {
+        return db.equipment
+          .filter((e) => e.status !== "RETIRED")
+          .map((e) => ({
+            equipment: e.name,
+            loans: db.bookings.filter(
+              (b) =>
+                b.equipmentId === e.id &&
+                b.status === "CLOSED" &&
+                inMonth(b.returnedAt, year, month),
+            ).length,
+            hours: db.usage
+              .filter(
+                (u) => u.equipmentId === e.id && inMonth(u.at, year, month),
+              )
+              .reduce((sum, u) => sum + u.hours, 0),
+            faults: db.failures.filter(
+              (f) => f.equipmentId === e.id && inMonth(f.at, year, month),
+            ).length,
+            risk: computeRisk(e).level,
+          }))
+          .sort((a, b) => b.hours - a.hours);
+      }
+
+      // ReportService.fineReport - FR-17: fines per category for one month
+      function fineReport(year, month) {
+        return db.categories.map((c) => {
+          const fines = db.fines.filter(
+            (f) =>
+              inMonth(f.at, year, month) &&
+              categoryOf(equipmentOf(findById("bookings", f.bookingId))).id ===
+                c.id,
+          );
+          const total = (status) =>
+            fines
+              .filter((f) => !status || f.status === status)
+              .reduce((sum, f) => sum + f.amount, 0);
+          return {
+            category: c.name,
+            fines: fines.length,
+            total: total(),
+            paid: total("PAID"),
+            unpaid: total("UNPAID"),
+            waived: total("WAIVED"),
+          };
+        });
+      }
+
+      // ReportService.export - report rows as CSV text
+      function toCsv(rows) {
+        const keys = Object.keys(rows[0]);
+        return [
+          keys.join(","),
+          ...rows.map((r) => keys.map((k) => `"${r[k]}"`).join(",")),
+        ].join("\n");
+      }
+    </script>
+    <script>
+      // =====================================================================
+      // ui.js - SS1 User Interface: the 21 screens of SDD Section 6.0
+      // Each screen is a function that returns HTML. Buttons call the
+      // action functions in app.js, which call the services.
+      // =====================================================================
+
+      // ---- formatting helpers -----------------------------------------------
+
+      const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const MONTHS = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      const two = (n) => String(n).padStart(2, "0");
+
+      function formatTime(t) {
+        const d = new Date(t);
+        return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, ${two(d.getHours())}:${two(d.getMinutes())}`;
+      }
+      function formatDate(t) {
+        const d = new Date(t);
+        return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      }
+      function toInputValue(t) {
+        // for <input type="datetime-local">
+        const d = new Date(t);
+        return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
+      }
+      const money = (n) => "RM" + n.toFixed(2);
+      const nameOf = (userId) => findById("users", userId).name;
+
+      // Status badge: colour by meaning (green ok, amber waiting, red problem, blue in progress)
+      const BADGE_COLOUR = {
+        ok: [
+          "AVAILABLE",
+          "APPROVED",
+          "VALID",
+          "PAID",
+          "COMPLETED",
+          "PASS",
+          "LOW",
+          "UNLOCKED",
+          "SUCCESS",
+          "ACTIVE_PASS",
+        ],
+        warn: [
+          "RESERVED",
+          "MAINTENANCE_DUE",
+          "PENDING_SUPERVISOR",
+          "PENDING_TECHNICIAN",
+          "ACKNOWLEDGED",
+          "OPEN",
+          "MEDIUM",
+          "OCCUPIED",
+        ],
+        bad: [
+          "UNDER_REPAIR",
+          "OVERDUE",
+          "REJECTED",
+          "REVOKED",
+          "UNPAID",
+          "NEW",
+          "FAIL",
+          "HIGH",
+          "FAULT",
+          "FAILED",
+        ],
+        info: ["IN_USE", "ACTIVE", "SCHEDULED", "IN_PROGRESS"],
+      };
+      function badge(status) {
+        const colour =
+          Object.keys(BADGE_COLOUR).find((k) =>
+            BADGE_COLOUR[k].includes(status),
+          ) || "mute";
+        const text = status.replace(/_/g, " ").toLowerCase();
+        return `<span class="badge ${colour}">${text}</span>`;
+      }
+      const U1 = '<span class="badge u1">U1 smart locker</span>';
+      const U2 = '<span class="badge u2">U2 predictive</span>';
+
+      // ---- layout helpers ---------------------------------------------------
+
+      function header(id, title, operations, extra = "") {
+        return (
+          `<div class="top"><div><span class="screen-id">${id}</span><h1>${title}</h1>
+    <p class="ops">SDD operations: ${operations}</p></div><div class="row">${extra}</div></div>` +
+          messages()
+        );
+      }
+      function messages() {
+        let html = "";
+        if (session.error)
+          html += `<div class="alert bad"><b>${session.error}</b>: ${MESSAGES[session.error] || ""}</div>`;
+        if (session.message)
+          html += `<div class="alert ok">${session.message}</div>`;
+        return html;
+      }
+      function card(title, body) {
+        return `<div class="card">${title ? `<h3>${title}</h3>` : ""}${body}</div>`;
+      }
+      function table(headings, rows) {
+        if (rows.length === 0) return '<p class="muted">Nothing to show.</p>';
+        return (
+          `<table><tr>${headings.map((h) => `<th>${h}</th>`).join("")}</tr>` +
+          rows
+            .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`)
+            .join("") +
+          "</table>"
+        );
+      }
+      function options(list, selected) {
+        return list
+          .map(
+            ([value, label]) =>
+              `<option value="${value}" ${value == selected ? "selected" : ""}>${label}</option>`,
+          )
+          .join("");
+      }
+      function button(label, action, style = "") {
+        return `<button class="${style}" onclick="${action}">${label}</button>`;
+      }
+      function kpis(items) {
+        return `<div class="grid">${items.map(([label, value]) => card("", `<div class="kpi">${value}</div><div class="muted">${label}</div>`)).join("")}</div>`;
+      }
+
+      // Booking progress: Submitted > Supervisor > Technician > Collected > Returned
+      function tracker(b) {
+        if (["REJECTED", "CANCELLED", "EXPIRED"].includes(b.status))
+          return `<div class="track"><span class="done">Submitted</span><span class="stop">${b.status.toLowerCase()}</span></div>`;
+        const steps = [
+          "Submitted",
+          "Supervisor",
+          "Technician",
+          "Collected",
+          "Returned",
+        ];
+        const reached = {
+          PENDING_SUPERVISOR: 1,
+          PENDING_TECHNICIAN: 2,
+          APPROVED: 3,
+          ACTIVE: 4,
+          OVERDUE: 4,
+          CLOSED: 5,
+        }[b.status];
+        return `<div class="track">${steps.map((s, i) => `<span class="${i < reached ? "done" : i === reached ? "now" : ""}">${s}</span>`).join("")}</div>`;
+      }
+
+      // A QR-style picture made from the token (a real system would draw a standard QR code)
+      function qrPicture(token) {
+        let seed = parseInt(sign(token), 36) % 65537,
+          cells = "";
+        for (let y = 0; y < 21; y++)
+          for (let x = 0; x < 21; x++) {
+            seed = (seed * 75 + 74) % 65537; // simple pseudo-random sequence
+            const corner =
+              (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+            const cx = x % 14,
+              cy = y % 14;
+            const dark = corner
+              ? cx === 0 ||
+                cx === 6 ||
+                cy === 0 ||
+                cy === 6 ||
+                (cx > 1 && cx < 5 && cy > 1 && cy < 5)
+              : seed % 2;
+            if (dark) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+          }
+        return `<svg viewBox="-1 -1 23 23" width="180" height="180" class="qr"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#06222e">${cells}</g></svg>`;
+      }
+
+      // ---- the screens -------------------------------------------------------
+
+      const me = () => findById("users", session.userId);
+      const SCREENS = {};
+
+      SCREENS["UI-01"] = () =>
+        header("UI-01", "Sign in", "User.login") +
+        `<div class="two">
+  ${card(
+    "Account",
+    `
+    <label>Email <input id="email" type="email" value="${session.form.email || ""}"></label>
+    <label>Password <input id="password" type="password"></label>
+    ${button("Sign in", "doLogin()", "primary")}
+    <p class="muted">Sample accounts use the password <b>demo123</b>.</p>`,
+  )}
+  ${card(
+    "Sample accounts",
+    table(
+      ["Name", "Role", ""],
+      db.users.map((u) => [
+        `${u.name}<div class="muted">${u.email}</div>`,
+        badge(u.role),
+        button("Use", `quickLogin(${u.id})`),
+      ]),
+    ),
+  )}
+</div>`;
+
+      SCREENS["UI-02"] = () => {
+        const mine = db.bookings.filter((b) => b.studentId === me().id);
+        const current = mine.filter((b) =>
+          [
+            "ACTIVE",
+            "OVERDUE",
+            "APPROVED",
+            "PENDING_SUPERVISOR",
+            "PENDING_TECHNICIAN",
+          ].includes(b.status),
+        );
+        const unpaid = db.fines.filter(
+          (f) =>
+            findById("bookings", f.bookingId).studentId === me().id &&
+            f.status === "UNPAID",
+        );
+        const cert = db.certificates
+          .filter((c) => c.studentId === me().id)
+          .sort((a, b) => b.expiry - a.expiry)[0];
+        const latest = db.notifications
+          .filter((n) => n.userId === me().id)
+          .slice(-4)
+          .reverse();
+        return (
+          header(
+            "UI-02",
+            "Hello, " + me().name.split(" ")[0],
+            "validate",
+            button("Book equipment", "go('UI-03')", "primary"),
+          ) +
+          kpis([
+            [
+              "On loan",
+              mine.filter((b) => ["ACTIVE", "OVERDUE"].includes(b.status))
+                .length,
+            ],
+            [
+              "Approved, to collect",
+              mine.filter((b) => b.status === "APPROVED").length,
+            ],
+            [
+              "Waiting for approval",
+              mine.filter((b) => b.status.startsWith("PENDING")).length,
+            ],
+            ["Unpaid fines", money(unpaid.reduce((s, f) => s + f.amount, 0))],
+          ]) +
+          `<div class="two">${card(
+            "Current and upcoming",
+            current
+              .map(
+                (b) => `<div class="item">
+          <div class="row spread"><b>${equipmentOf(b).name}</b>${badge(b.status)}</div>
+          <div class="muted">#${b.id} · ${formatTime(b.start)} → ${formatTime(b.end)}</div>${tracker(b)}</div>`,
+              )
+              .join("") || '<p class="muted">Nothing booked.</p>',
+          )}
+      ${card(
+        "Safety certificate",
+        `<p>${cert.ref} ${badge(cert.status)}<br><span class="muted">Valid until ${formatDate(cert.expiry)}</span></p>
+          <h3>Latest notifications</h3>${latest.map((n) => `<p>${badge(n.type)} ${n.message}</p>`).join("") || '<p class="muted">None.</p>'}`,
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-03"] = () => {
+        const search = (session.form.search || "").toLowerCase();
+        const list = db.equipment.filter(
+          (e) =>
+            e.status !== "RETIRED" &&
+            (e.name.toLowerCase().includes(search) ||
+              e.barcode.toLowerCase().includes(search)),
+        );
+        return (
+          header("UI-03", "Equipment catalogue", "Equipment.isAvailable") +
+          card(
+            "",
+            `<label>Search by name or barcode <input id="search" value="${session.form.search || ""}" onchange="doSearch()"></label>`,
+          ) +
+          `<div class="grid">${list
+            .map((e) =>
+              card(
+                "",
+                `<div class="row spread"><b>${e.name}</b>${badge(e.status)}</div>
+        <p class="muted">${e.barcode} · ${categoryOf(e).name}<br>${findById("labs", e.labId).name}</p>
+        ${button("Details and availability", `go('UI-04', ${e.id})`)}`,
+              ),
+            )
+            .join("")}</div>`
+        );
+      };
+
+      SCREENS["UI-04"] = () => {
+        const e = findById("equipment", session.param),
+          cat = categoryOf(e);
+        const upcoming = db.bookings
+          .filter(
+            (b) => b.equipmentId === e.id && HOLDING_STATES.includes(b.status),
+          )
+          .sort((a, b) => a.start - b.start);
+        const bookable = ![
+          "UNDER_REPAIR",
+          "MAINTENANCE_DUE",
+          "RETIRED",
+        ].includes(e.status);
+        return (
+          header(
+            "UI-04",
+            e.name,
+            "checkConflict",
+            (bookable
+              ? button("Book this item", `go('UI-05', ${e.id})`, "primary")
+              : "") + button("Back", "go('UI-03')"),
+          ) +
+          `<div class="two">${card(
+            "Details",
+            table(
+              ["", ""],
+              [
+                ["Status", badge(e.status)],
+                ["Barcode", e.barcode],
+                ["Lab", findById("labs", e.labId).name],
+                ["Category", cat.name],
+                [
+                  "Late fine",
+                  money(cat.finePerDay) + " per day (part days round up)",
+                ],
+                ["Longest loan", cat.maxLoanDays + " days"],
+              ],
+            ),
+          )}
+      ${card(
+        "Already booked",
+        table(
+          ["Booking", "From", "Until"],
+          upcoming.map((b) => [
+            "#" + b.id,
+            formatTime(b.start),
+            formatTime(b.end),
+          ]),
+        ),
+      )}</div>`
+        );
+      };
+
+      function windowCheck(equipmentId, start, end) {
+        if (!(end > start)) return "";
+        return checkConflict(equipmentId, start, end)
+          ? `<div class="alert warn">This window is already booked. Next free start: ${formatTime(nextFreeStart(equipmentId, start, end))}.</div>`
+          : '<div class="alert ok">This window is free.</div>';
+      }
+
+      SCREENS["UI-05"] = () => {
+        const e = findById("equipment", session.param),
+          f = session.form;
+        return (
+          header(
+            "UI-05",
+            "Book " + e.name,
+            "createBooking, validate, checkConflict",
+            button("Back", `go('UI-04', ${e.id})`),
+          ) +
+          `<div class="two">${card(
+            "Request",
+            `
+        <label>Start <input id="start" type="datetime-local" value="${f.start || ""}" onchange="checkWindow()"></label>
+        <label>End <input id="end" type="datetime-local" value="${f.end || ""}" onchange="checkWindow()"></label>
+        <label>Purpose <textarea id="purpose" rows="3">${f.purpose || ""}</textarea></label>
+        <div id="windowCheck">${windowCheck(e.id, Date.parse(f.start), Date.parse(f.end))}</div>${button("Submit request", "submitBooking()", "primary")}`,
+          )}
+      ${card(
+        "What happens next",
+        `<p>1. Your safety certificate is checked.<br>2. Your supervisor approves, then a lab technician or administrator.<br>
+        3. You receive a confirmation and a QR pass, valid from 30 minutes before the start until 2 hours after.<br>
+        4. Scan the pass at the smart locker to collect the item.</p>
+        <p class="muted">Category limit: ${categoryOf(e).maxLoanDays} days · Late fine ${money(categoryOf(e).finePerDay)} per day.</p>`,
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-06"] = () => {
+        const mine = db.bookings
+          .filter((b) => b.studentId === me().id)
+          .sort((a, b) => b.id - a.id);
+        const open = mine.filter((b) => b.status !== "CLOSED"),
+          closed = mine.filter((b) => b.status === "CLOSED");
+        return (
+          header("UI-06", "My bookings", "cancelBooking") +
+          open
+            .map((b) =>
+              card(
+                `#${b.id} · ${equipmentOf(b).name} ${badge(b.status)}`,
+                `<p class="muted">${formatTime(b.start)} → ${formatTime(b.end)} · ${b.purpose}</p>${tracker(b)}<div class="row">
+         ${passOf(b.id) && passOf(b.id).status === "ACTIVE" ? button("QR pass and confirmation", `go('UI-07', ${b.id})`, "primary") : ""}
+         ${["PENDING_SUPERVISOR", "PENDING_TECHNICIAN", "APPROVED"].includes(b.status) ? button("Cancel", `doCancel(${b.id})`, "danger") : ""}</div>`,
+              ),
+            )
+            .join("") +
+          card(
+            "History",
+            table(
+              ["Booking", "Equipment", "Returned", "Fine"],
+              closed.map((b) => [
+                "#" + b.id,
+                equipmentOf(b).name,
+                formatTime(b.returnedAt),
+                fineOf(b.id)
+                  ? money(fineOf(b.id).amount) +
+                    " " +
+                    badge(fineOf(b.id).status)
+                  : "-",
+              ]),
+            ),
+          )
+        );
+      };
+
+      SCREENS["UI-07"] = () => {
+        const b = findById("bookings", session.param),
+          pass = passOf(b.id),
+          student = findById("users", b.studentId);
+        const steps = db.steps.filter((s) => s.bookingId === b.id);
+        return (
+          header(
+            "UI-07",
+            "Approval confirmation",
+            "generatePass",
+            button("Save as PDF / print", "window.print()", "primary") +
+              button("Back", "go('UI-06')"),
+          ) +
+          `<div class="two">${card(
+            "",
+            `<div class="center">${U1} ${badge(pass.status)}<br>${qrPicture(pass.token)}
+          <p><b>Valid ${formatTime(pass.validFrom)} → ${formatTime(pass.validUntil)}</b></p>
+          <p class="muted">Token: ${pass.token}<br>The code holds a random value and a signature only, no personal data. It works once.</p></div>`,
+          )}
+      ${card(
+        "e-LabRent approval confirmation",
+        table(
+          ["", ""],
+          [
+            ["Booking", "#" + b.id + " " + badge(b.status)],
+            ["Student", `${student.name} (${student.matric})`],
+            [
+              "Equipment",
+              `${equipmentOf(b).name}<br><span class="muted">${equipmentOf(b).barcode}</span>`,
+            ],
+            ["Period", formatTime(b.start) + " → " + formatTime(b.end)],
+            ["Purpose", b.purpose],
+            ["Collect at", "Smart locker LCK-G2-01, Block G, Level 2 lobby"],
+          ],
+        ) +
+          "<h3>Approval history</h3>" +
+          table(
+            ["Step", "Decision", "By"],
+            steps.map((s) => [
+              s.order === 1 ? "Supervisor" : "Technician / admin",
+              badge(s.decision),
+              s.by
+                ? `${nameOf(s.by)}<div class="muted">${formatTime(s.at)} ${s.remarks}</div>`
+                : "",
+            ]),
+          ),
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-08"] = () => {
+        const mine = db.fines.filter(
+          (f) => findById("bookings", f.bookingId).studentId === me().id,
+        );
+        return (
+          header("UI-08", "My fines", "computeFine") +
+          card(
+            "",
+            `<p class="muted">Fine = overdue days × category daily rate; overdue hours round up to whole days. Pay at the faculty counter.</p>` +
+              table(
+                ["Booking", "Equipment", "Overdue", "Amount", "Status"],
+                mine.map((f) => {
+                  const b = findById("bookings", f.bookingId);
+                  return [
+                    "#" + b.id,
+                    equipmentOf(b).name,
+                    `${f.overdueHours} h → ${Math.ceil(f.overdueHours / 24)} day(s)`,
+                    money(f.amount),
+                    badge(f.status),
+                  ];
+                }),
+              ),
+          )
+        );
+      };
+
+      SCREENS["UI-09"] = () => {
+        const mine = db.notifications
+          .filter((n) => n.userId === session.userId)
+          .reverse();
+        return (
+          header(
+            "UI-09",
+            "Notifications",
+            "notify, notifyRole",
+            button("Mark all read", "markAllRead()"),
+          ) +
+          card(
+            "",
+            mine
+              .map(
+                (
+                  n,
+                ) => `<div class="item ${n.read ? "muted" : ""}"><div class="row spread">${badge(n.type)}<span class="muted">${formatTime(n.at)}</span></div>
+        ${n.read ? "" : "<b>New · </b>"}${n.message}</div>`,
+              )
+              .join("") || '<p class="muted">No notifications yet.</p>',
+          )
+        );
+      };
+
+      // Steps waiting for the signed-in approver
+      function approvalQueue() {
+        return db.steps.filter((s) => {
+          const b = findById("bookings", s.bookingId);
+          if (s.decision !== "PENDING" || !b.status.startsWith("PENDING"))
+            return false;
+          if (me().role === "SUPERVISOR")
+            return (
+              s.order === 1 &&
+              findById("users", b.studentId).supervisorId === me().id
+            );
+          return s.order === 2 && b.status === "PENDING_TECHNICIAN";
+        });
+      }
+
+      SCREENS["UI-10"] = () =>
+        header("UI-10", "Approval queue", "routeRequest") +
+        card(
+          me().role === "SUPERVISOR"
+            ? "Step 1: requests from your students"
+            : "Step 2: requests approved by the supervisor",
+          table(
+            ["Request", "Student", "Equipment", "Period", ""],
+            approvalQueue().map((s) => {
+              const b = findById("bookings", s.bookingId);
+              return [
+                `#${b.id}<br>${badge(b.status)}`,
+                nameOf(b.studentId),
+                equipmentOf(b).name,
+                formatTime(b.start) + "<br>→ " + formatTime(b.end),
+                button("Review", `go('UI-11', ${s.id})`, "primary"),
+              ];
+            }),
+          ),
+        );
+
+      SCREENS["UI-11"] = () => {
+        const s = findById("steps", session.param),
+          b = findById("bookings", s.bookingId),
+          student = findById("users", b.studentId);
+        const eligibility = validate(b.studentId, b.end);
+        const conflict = overlapping(b.equipmentId, b.start, b.end).some(
+          (x) => x.id !== b.id,
+        );
+        return (
+          header(
+            "UI-11",
+            "Request #" + b.id,
+            "recordDecision, validate",
+            button("Back", "go('UI-10')"),
+          ) +
+          `<div class="two">${card(
+            "Request",
+            table(
+              ["", ""],
+              [
+                ["Student", `${student.name} (${student.matric})`],
+                [
+                  "Equipment",
+                  equipmentOf(b).name + " " + badge(equipmentOf(b).status),
+                ],
+                ["Period", formatTime(b.start) + " → " + formatTime(b.end)],
+                ["Purpose", b.purpose],
+                [
+                  "Eligibility",
+                  eligibility === "OK" ? badge("VALID") : badge(eligibility),
+                ],
+                ["Conflicts", conflict ? badge("FAIL") : "None"],
+              ],
+            ),
+          )}
+      ${card(
+        `Your decision (step ${s.order})`,
+        `<label>Remarks <span class="muted">(required to reject)</span>
+          <textarea id="remarks" rows="3"></textarea></label><div class="row">
+          ${button("Approve", `decide(${s.id}, 'APPROVED')`, "primary")}${button("Reject", `decide(${s.id}, 'REJECTED')`, "danger")}</div>`,
+      )}</div>`
+        );
+      };
+
+      function slotGrid(withButtons) {
+        return `<div class="slots">${db.slots
+          .map(
+            (
+              s,
+            ) => `<div class="slot ${s.status}"><b>${two(s.no)}</b>${badge(s.status)}
+    <div class="muted">${s.equipmentId ? findById("equipment", s.equipmentId).name : ""}</div>
+    ${withButtons && s.status === "UNLOCKED" ? button("Closed, item in", `doorClosed(${s.id}, true)`) + button("Closed, empty", `doorClosed(${s.id}, false)`) : ""}
+    ${withButtons && s.status === "FAULT" ? button("Reset (self-test OK)", `doResetSlot(${s.id})`) : ""}</div>`,
+          )
+          .join("")}</div>`;
+      }
+
+      SCREENS["UI-12"] = () => {
+        const r = session.scanResult;
+        const passes = db.passes
+          .filter((p) => ["ACTIVE", "USED"].includes(p.status))
+          .slice(-6)
+          .reverse();
+        let kiosk;
+        if (r && r.ok)
+          kiosk = `<div class="alert ok"><div class="big">Slot ${two(r.slot.no)} is open</div>
+      Take ${equipmentOf(r.booking).name} and close the door. Due ${formatTime(r.booking.end)}.</div>${button("Door closed", `doorClosed(${r.slot.id}, false)`, "primary")}`;
+        else if (r)
+          kiosk = `<div class="alert bad"><div class="big">${r.reason === "LOCKER_UNAVAILABLE" ? "Locker not responding" : "Access denied"}</div>
+      ${r.reason}: ${MESSAGES[r.reason] || ""}</div>${button("Try again", "tryAgain()")}`;
+        else
+          kiosk = `<div class="big">Scan your QR pass</div>
+      <label>Slot you are standing at <select id="slot">${options(
+        db.slots.map((s) => [s.id, "Slot " + two(s.no)]),
+        3,
+      )}</select></label>
+      <label>Pass (stands in for the phone held to the scanner) <select id="pass">${options(
+        passes
+          .map((p) => {
+            const b = findById("bookings", p.bookingId);
+            return [
+              p.token,
+              `#${b.id} ${nameOf(b.studentId).split(" ")[0]} · ${equipmentOf(b).name} (${p.status.toLowerCase()})`,
+            ];
+          })
+          .concat([["typed", "Type a token…"]]),
+      )}</select></label>
+      <label>Token (only for "Type a token") <input id="typedToken" placeholder="Change one character to test a forged pass"></label>
+      <label class="check"><input type="checkbox" id="offline" ${controllerOffline ? "checked" : ""}> Simulate controller not responding</label>
+      ${button("Scan", "scan()", "primary")}`;
+        return (
+          header(
+            "UI-12",
+            "Smart locker kiosk",
+            "validateScan, verifyToken, sendUnlock, onDoorEvent",
+            U1,
+          ) +
+          `<div class="two">${card("", `<div class="center"><p class="muted">LCK-G2-01 · Block G, Level 2 lobby ${badge("ONLINE")}</p>${kiosk}</div>`)}
+      ${card(
+        "Slots",
+        slotGrid(false) +
+          "<h3>Access log</h3>" +
+          table(
+            ["Time", "Slot", "Event", "Result"],
+            db.accessLogs
+              .slice(-6)
+              .reverse()
+              .map((l) => [
+                formatTime(l.at),
+                l.slotId ? two(l.slotId) : "desk",
+                l.event,
+                badge(l.result) + " " + l.reason,
+              ]),
+          ),
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-13"] = () => {
+        const toLoad = db.bookings.filter(
+          (b) =>
+            b.status === "APPROVED" && equipmentOf(b).status === "AVAILABLE",
+        );
+        const freeSlots = db.slots
+          .filter((s) => s.status === "LOCKED")
+          .map((s) => [s.id, "Slot " + two(s.no)]);
+        return (
+          header("UI-13", "Locker loading", "loadSlot, onDoorEvent", U1) +
+          `<div class="two">${card(
+            "Approved bookings to load",
+            toLoad
+              .map(
+                (b) => `<div class="item"><b>#${b.id} ${equipmentOf(b).name}</b>
+        <div class="muted">${nameOf(b.studentId)} · pickup from ${formatTime(passOf(b.id).validFrom)}</div>
+        <div class="row"><select id="slotFor${b.id}">${options(freeSlots)}</select>${button("Open slot and load", `loadItem(${b.id})`, "primary")}</div></div>`,
+              )
+              .join("") ||
+              '<p class="muted">No approved bookings are waiting to be loaded.</p>',
+          )}
+      ${card("Locker LCK-G2-01", slotGrid(true))}</div>`
+        );
+      };
+
+      SCREENS["UI-14"] = () => {
+        const r = session.returnResult,
+          f = session.form;
+        const onLoan = db.bookings.filter((b) =>
+          ["ACTIVE", "OVERDUE"].includes(b.status),
+        );
+        return (
+          header(
+            "UI-14",
+            "Return processing",
+            "processReturn, computeFine, recordUsage, evaluate",
+          ) +
+          `<div class="two">${card(
+            "Scan the returned item",
+            `
+        <label>Asset barcode <input id="barcode" value="${f.barcode || ""}" placeholder="FSKTM-EQ-0000"></label>
+        <p class="muted">On loan now: ${onLoan.map((b) => button(equipmentOf(b).barcode, `pickBarcode('${equipmentOf(b).barcode}')`, "small")).join(" ") || "none"}</p>
+        <label>Condition <select id="condition">${options(
+          [
+            ["GOOD", "Good"],
+            ["FAULTY", "Faulty"],
+          ],
+          f.condition,
+        )}</select></label>
+        <label>Severity (if faulty) <select id="severity">${options(
+          [
+            ["", "-"],
+            ["LOW", "Low"],
+            ["MEDIUM", "Medium"],
+            ["HIGH", "High"],
+          ],
+          f.severity,
+        )}</select></label>
+        <label>Fault description (if faulty) <textarea id="description" rows="2">${f.description || ""}</textarea></label>
+        ${button("Process return", "doReturn()", "primary")}`,
+          )}
+      ${card(
+        "Result",
+        !r
+          ? '<p class="muted">Process a return to see the fine, usage and risk score here.</p>'
+          : `<p><b>${r.eq.name}</b> · booking #${r.booking.id} ${badge(r.booking.status)}</p>` +
+              table(
+                ["", ""],
+                [
+                  ["Usage recorded", r.hours + " h"],
+                  [
+                    "Late fine",
+                    r.fine
+                      ? `${money(r.fine.amount)} <span class="muted">(${r.fine.overdueHours} h late → ${Math.ceil(r.fine.overdueHours / 24)} day × ${money(categoryOf(r.eq).finePerDay)})</span>`
+                      : "None, returned on time",
+                  ],
+                  [
+                    "Risk score " + U2,
+                    `<b>${r.risk.score}</b> ${badge(r.risk.level)}`,
+                  ],
+                  [
+                    "Alert",
+                    r.risk.alertRaised
+                      ? badge("NEW") + " Maintenance alert raised"
+                      : "No new alert",
+                  ],
+                  ["Equipment now", badge(r.eq.status)],
+                  ...(r.task
+                    ? [["Task", `Corrective task #${r.task.id} created`]]
+                    : []),
+                ],
+              ),
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-15"] = () => {
+        const alerts = db.alerts.filter((a) => a.status !== "CLOSED");
+        const tasks = db.tasks.filter((t) =>
+          ["OPEN", "IN_PROGRESS"].includes(t.status),
+        );
+        const ranked = db.equipment
+          .filter((e) => e.status !== "RETIRED")
+          .map((e) => ({ e, r: computeRisk(e) }))
+          .sort((a, b) => b.r.score - a.r.score);
+        return (
+          header("UI-15", "Maintenance dashboard", "evaluate, createTask") +
+          kpis([
+            ["Open alerts", alerts.length],
+            [
+              "Maintenance due",
+              db.equipment.filter((e) => e.status === "MAINTENANCE_DUE").length,
+            ],
+            [
+              "Under repair",
+              db.equipment.filter((e) => e.status === "UNDER_REPAIR").length,
+            ],
+            ["Open tasks", tasks.length],
+          ]) +
+          `<div class="two">${card(
+            "Predictive alerts " + U2,
+            alerts
+              .map((a) => {
+                const e = findById("equipment", a.equipmentId),
+                  s = findById("riskScores", a.scoreId);
+                return `<div class="item"><div class="row spread"><b>${e.name}</b>${badge(a.status)}</div>
+          <div class="muted">Score ${s.score} ${badge(s.level)} · ${a.reason}</div>${button("Risk detail", `go('UI-17', ${e.id})`)}</div>`;
+              })
+              .join("") || '<p class="muted">No open alerts.</p>',
+          )}
+      ${card(
+        "Tasks",
+        tasks
+          .map(
+            (
+              t,
+            ) => `<div class="item"><div class="row spread"><b>#${t.id} ${findById("equipment", t.equipmentId).name}</b>${badge(t.status)}</div>
+          <div class="muted">${t.type.toLowerCase()} · due ${formatDate(t.due)}</div>${button("Open checklist", `go('UI-16', ${t.id})`)}</div>`,
+          )
+          .join("") || '<p class="muted">No open tasks.</p>',
+      )}</div>` +
+          card(
+            "Risk by item",
+            ranked
+              .map(
+                ({
+                  e,
+                  r,
+                }) => `<div class="row bar-row">${button(e.name, `go('UI-17', ${e.id})`, "small name")}
+        <div class="bar"><i class="${r.level}" style="width:${r.score}%"></i></div><span>${r.score} ${badge(r.level)}</span></div>`,
+              )
+              .join(""),
+          )
+        );
+      };
+
+      SCREENS["UI-16"] = () => {
+        const t =
+          findById("tasks", session.param) || db.tasks[db.tasks.length - 1];
+        const e = findById("equipment", t.equipmentId),
+          items = db.checklist.filter((c) => c.taskId === t.id);
+        const source = t.failureId
+          ? "Fault: " + findById("failures", t.failureId).description
+          : t.alertId
+            ? "Predictive alert " + U2
+            : "Manual";
+        return (
+          header(
+            "UI-16",
+            `Task #${t.id}: ${e.name}`,
+            "startTask, completeTask",
+            `<select id="taskPicker" onchange="go('UI-16', +this.value)">${options(
+              db.tasks.map((x) => [
+                x.id,
+                `#${x.id} ${findById("equipment", x.equipmentId).name} (${x.status.toLowerCase()})`,
+              ]),
+              t.id,
+            )}</select>`,
+          ) +
+          `<div class="two">${card(
+            "Checklist",
+            table(
+              ["Item", "Result", ""],
+              items.map((i) => [
+                i.text,
+                badge(i.result),
+                t.status === "IN_PROGRESS"
+                  ? button("Pass", `setResult(${i.id}, 'PASS')`, "small") +
+                    button("Fail", `setResult(${i.id}, 'FAIL')`, "small danger")
+                  : "",
+              ]),
+            ) +
+              `<div class="row">${t.status === "OPEN" ? button("Start task", `doStartTask(${t.id})`, "primary") : ""}
+           ${t.status === "IN_PROGRESS" ? button("Complete task", `doCompleteTask(${t.id})`, "primary") : ""}</div>`,
+          )}
+      ${card(
+        "Task",
+        table(
+          ["", ""],
+          [
+            ["Status", badge(t.status)],
+            ["Type", t.type.toLowerCase()],
+            ["Equipment", e.name + " " + badge(e.status)],
+            ["Source", source],
+            ["Assigned to", t.assignedTo ? nameOf(t.assignedTo) : "-"],
+            ["Due", formatDate(t.due)],
+            ["Hours since service", e.hoursSinceService + " h"],
+          ],
+        ) +
+          '<p class="muted">Completing the last open task resets hours since service and makes the item available.</p>',
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-17"] = () => {
+        const e = findById("equipment", session.param) || db.equipment[0],
+          cat = categoryOf(e),
+          r = computeRisk(e);
+        const alert = db.alerts.find(
+          (a) => a.equipmentId === e.id && a.status !== "CLOSED",
+        );
+        const faults = db.failures
+          .filter((f) => f.equipmentId === e.id)
+          .sort((a, b) => b.at - a.at);
+        return (
+          header(
+            "UI-17",
+            "Equipment risk",
+            "evaluate, computeRisk, countRecentFailures, logFault",
+            U2 +
+              `<select id="equipmentPicker" onchange="go('UI-17', +this.value)">${options(
+                db.equipment
+                  .filter((x) => x.status !== "RETIRED")
+                  .map((x) => [x.id, x.name]),
+                e.id,
+              )}</select>`,
+          ) +
+          `<div class="two">${card(
+            `${e.name} ${badge(e.status)}`,
+            `<div class="row"><div class="gauge">${r.score}</div><div>${badge(r.level)}<div class="muted">risk score = 100 × (0.5u + 0.5f)</div></div></div>
+        <p>Usage since service: ${e.hoursSinceService} of ${cat.hourThreshold} h → u = ${r.u.toFixed(2)}</p><div class="bar"><i style="width:${r.u * 100}%"></i></div>
+        <p>Faults in last ${cat.faultWindowDays} days: ${r.faults} of ${cat.faultThreshold} → f = ${r.f.toFixed(2)}</p><div class="bar"><i style="width:${r.f * 100}%"></i></div>
+        ${
+          alert
+            ? `<div class="alert bad"><b>Alert ${badge(alert.status)}</b> ${alert.reason}</div><div class="row">
+            ${alert.status === "NEW" ? button("Acknowledge", `acknowledge(${alert.id})`) : ""}
+            ${db.tasks.some((t) => t.alertId === alert.id) ? '<span class="muted">Preventive task created.</span>' : button("Schedule preventive task", `schedule(${alert.id})`, "primary")}</div>`
+            : `<p class="muted">${r.crossed ? "A threshold is crossed: an alert is raised at the next evaluation." : "No threshold crossed."}</p>`
+        }`,
+          )}
+      ${card(
+        "Fault history",
+        table(
+          ["Date", "Fault", "Severity"],
+          faults.map((f) => [
+            formatDate(f.at),
+            f.description,
+            badge(f.severity),
+          ]),
+        ) +
+          `<h3>Log a fault</h3><label>Severity <select id="faultSeverity">${options(
+            [
+              ["", "-"],
+              ["LOW", "Low"],
+              ["MEDIUM", "Medium"],
+              ["HIGH", "High"],
+            ],
+          )}</select></label>
+           <label>Description <input id="faultText"></label>${button("Log fault", `doLogFault(${e.id})`)}`,
+      )}</div>`
+        );
+      };
+
+      SCREENS["UI-18"] = () =>
+        header("UI-18", "Equipment", "manageEquipment, retireEquipment") +
+        card(
+          "",
+          table(
+            [
+              "Equipment",
+              "Barcode",
+              "Category",
+              "Lab",
+              "Status",
+              "Hours since service",
+              "",
+            ],
+            db.equipment.map((e) => [
+              e.name,
+              e.barcode,
+              categoryOf(e).name,
+              findById("labs", e.labId).name,
+              badge(e.status),
+              e.hoursSinceService,
+              ["AVAILABLE", "UNDER_REPAIR"].includes(e.status)
+                ? button("Retire", `retire(${e.id})`, "small danger")
+                : "",
+            ]),
+          ),
+        ) +
+        card(
+          "Add equipment",
+          `<div class="grid"><label>Name <input id="newName"></label><label>Asset barcode <input id="newBarcode" placeholder="FSKTM-EQ-0300"></label>
+      <label>Category <select id="newCategory">${options(db.categories.map((c) => [c.id, c.name]))}</select></label>
+      <label>Lab <select id="newLab">${options(db.labs.map((l) => [l.id, l.name]))}</select></label></div>${button("Add", "addEquipment()", "primary")}`,
+        );
+
+      const PARAMETERS = [
+        ["finePerDay", "Fine per day (RM)"],
+        ["maxLoanDays", "Longest loan (days)"],
+        ["hourThreshold", "Hour threshold (U2)"],
+        ["faultThreshold", "Fault threshold"],
+        ["faultWindowDays", "Fault window (days)"],
+      ];
+      SCREENS["UI-19"] = () =>
+        header("UI-19", "Categories and parameters", "setParameters") +
+        card(
+          "",
+          '<p class="muted">Policy values are data, not code: changes apply to the next booking, return and risk evaluation.</p>' +
+            table(
+              ["Category", ...PARAMETERS.map((p) => p[1]), ""],
+              db.categories.map((c) => [
+                `<b>${c.name}</b>`,
+                ...PARAMETERS.map(
+                  ([key]) =>
+                    `<input class="number" id="${key}${c.id}" type="number" value="${c[key]}">`,
+                ),
+                button("Save", `saveCategory(${c.id})`, "small primary"),
+              ]),
+            ),
+        );
+
+      SCREENS["UI-20"] = () =>
+        header("UI-20", "Safety certificates", "validate") +
+        card(
+          "",
+          table(
+            ["Student", "Certificate", "Expires", "Status", ""],
+            db.certificates.map((c) => [
+              nameOf(c.studentId),
+              c.ref,
+              formatDate(c.expiry),
+              badge(c.status),
+              c.status === "VALID"
+                ? button("Revoke", `revoke(${c.id})`, "small danger")
+                : "",
+            ]),
+          ),
+        ) +
+        card(
+          "Record a certificate",
+          `<div class="grid"><label>Student <select id="certStudent">${options(db.users.filter((u) => u.role === "STUDENT").map((u) => [u.id, u.name]))}</select></label>
+      <label>Reference <input id="certRef" placeholder="FSKTM-SC-2026-0100"></label><label>Expiry date <input id="certExpiry" type="date"></label></div>
+      ${button("Save certificate", "addCertificate()", "primary")}`,
+        );
+
+      SCREENS["UI-21"] = () => {
+        const [year, month] = (session.form.month || "2026-12")
+          .split("-")
+          .map(Number);
+        const usage = usageReport(year, month),
+          fines = fineReport(year, month);
+        const maxHours = Math.max(1, ...usage.map((u) => u.hours));
+        const sum = (key) => fines.reduce((s, f) => s + f[key], 0);
+        return (
+          header(
+            "UI-21",
+            "Monthly reports",
+            "usageReport, fineReport, export",
+            `<select id="month" onchange="pickMonth()">${options(
+              [
+                ["2026-11", "Nov 2026"],
+                ["2026-12", "Dec 2026"],
+              ],
+              session.form.month || "2026-12",
+            )}</select>`,
+          ) +
+          kpis([
+            ["Usage hours", usage.reduce((s, u) => s + u.hours, 0).toFixed(1)],
+            ["Loans closed", usage.reduce((s, u) => s + u.loans, 0)],
+            ["Fines issued", money(sum("total"))],
+            ["Collected", money(sum("paid"))],
+          ]) +
+          card(
+            "Equipment usage",
+            usage
+              .map(
+                (
+                  u,
+                ) => `<div class="row bar-row"><span class="name">${u.equipment}</span>
+        <div class="bar"><i style="width:${(u.hours / maxHours) * 100}%"></i></div><span>${u.hours.toFixed(1)} h</span></div>`,
+              )
+              .join("") +
+              table(
+                ["Equipment", "Loans", "Hours", "Faults", "Risk now"],
+                usage.map((u) => [
+                  u.equipment,
+                  u.loans,
+                  u.hours.toFixed(1),
+                  u.faults,
+                  badge(u.risk),
+                ]),
+              ) +
+              `<div class="row">${button("Copy CSV", "copyCsv('usage')", "small")}${button("Download CSV", "downloadCsv('usage')", "small")}</div>`,
+          ) +
+          card(
+            "Fine collection",
+            table(
+              ["Category", "Fines", "Total", "Paid", "Unpaid", "Waived"],
+              fines
+                .map((f) => [
+                  f.category,
+                  f.fines,
+                  money(f.total),
+                  money(f.paid),
+                  money(f.unpaid),
+                  money(f.waived),
+                ])
+                .concat([
+                  [
+                    "<b>Total</b>",
+                    "",
+                    money(sum("total")),
+                    money(sum("paid")),
+                    money(sum("unpaid")),
+                    money(sum("waived")),
+                  ],
+                ]),
+            ) +
+              `<div class="row">${button("Copy CSV", "copyCsv('fines')", "small")}${button("Download CSV", "downloadCsv('fines')", "small")}</div>`,
+          ) +
+          (session.csv
+            ? card("CSV", `<textarea rows="8">${session.csv}</textarea>`)
+            : "")
+        );
+      };
+    </script>
+    <script>
+      // =====================================================================
+      // app.js - controller: navigation, demo clock and the button actions.
+      // Each action reads the form, calls one service function and redraws.
+      // =====================================================================
+
+      // Rule codes and the message the user sees
+      const MESSAGES = {
+        INVALID_LOGIN: "Email or password is incorrect.",
+        INVALID_PERIOD:
+          "The end must be after the start, and the start cannot be in the past.",
+        PURPOSE_REQUIRED: "Please state the purpose of the booking.",
+        NOT_BOOKABLE:
+          "This item is under repair, due for maintenance or retired.",
+        EXCEEDS_MAX_LOAN: "The booking is longer than this category allows.",
+        NO_CERTIFICATE:
+          "No safety certificate is on record. Attend the lab safety briefing first.",
+        CERTIFICATE_EXPIRED_OR_REVOKED:
+          "Your safety certificate is expired or revoked for this booking period.",
+        CONFLICT: "Another booking already holds this item in that window.",
+        NOT_OWNER: "Only the student who made the booking can cancel it.",
+        CANNOT_CANCEL: "This booking can no longer be cancelled.",
+        ALREADY_DECIDED: "This step was already decided.",
+        NOT_AUTHORISED: "You are not authorised to decide this step.",
+        REMARKS_REQUIRED: "Remarks are required when rejecting.",
+        OUT_OF_ORDER: "Step 2 can only be decided after the supervisor approves.",
+        NOT_APPROVED: "The booking is not approved.",
+        SLOT_BUSY: "Choose an empty, locked slot.",
+        LOCKER_UNAVAILABLE:
+          "The locker did not respond. Try again or ask the technician.",
+        MALFORMED: "The QR code could not be read.",
+        UNKNOWN_PASS: "This pass is not recognised.",
+        BAD_SIGNATURE: "The pass signature is invalid (tampered or copied).",
+        PASS_USED: "This pass was already used.",
+        PASS_EXPIRED: "This pass has expired.",
+        PASS_REVOKED: "This pass was revoked.",
+        TOO_EARLY:
+          "Too early: the pass is valid from 30 minutes before the booking starts.",
+        EXPIRED: "The pickup window has ended.",
+        WRONG_SLOT: "This pass is for a different slot.",
+        UNKNOWN_BARCODE: "No equipment has this barcode.",
+        NO_ACTIVE_LOAN: "This item has no active loan.",
+        FAULT_DETAILS_REQUIRED:
+          "For a faulty return, choose a severity and describe the fault.",
+        NOT_OPEN: "Only an open task can be started.",
+        NOT_IN_PROGRESS: "Start the task first.",
+        CHECKLIST_INCOMPLETE: "Every checklist item needs a result.",
+        CHECKLIST_FAILED:
+          "A checklist item failed: repair again or retire the item.",
+        INVALID_VALUE: "Values must be filled in and greater than zero.",
+        IN_USE: "The item is on loan and cannot be retired now.",
+        BARCODE_TAKEN: "That barcode is already used.",
+      };
+
+      // Menu for each role: [screen, label]
+      const MENU = {
+        STUDENT: [
+          ["UI-02", "Dashboard"],
+          ["UI-03", "Equipment catalogue"],
+          ["UI-06", "My bookings"],
+          ["UI-08", "My fines"],
+          ["UI-09", "Notifications"],
+        ],
+        SUPERVISOR: [
+          ["UI-10", "Approval queue"],
+          ["UI-09", "Notifications"],
+        ],
+        TECHNICIAN: [
+          ["UI-10", "Approval queue"],
+          ["UI-13", "Locker loading"],
+          ["UI-14", "Return processing"],
+          ["UI-15", "Maintenance dashboard"],
+          ["UI-16", "Tasks and checklists"],
+          ["UI-17", "Equipment risk"],
+          ["UI-09", "Notifications"],
+        ],
+        ADMIN: [
+          ["UI-10", "Approval queue"],
+          ["UI-18", "Equipment"],
+          ["UI-19", "Categories and parameters"],
+          ["UI-20", "Safety certificates"],
+          ["UI-21", "Monthly reports"],
+          ["UI-09", "Notifications"],
+        ],
+        KIOSK: [["UI-12", "Locker kiosk"]],
+        GUEST: [["UI-01", "Sign in"]],
+      };
+
+      let session = {};
+      const $ = (id) => document.getElementById(id);
+
+      // ---- drawing ---------------------------------------------------------
+
+      function render() {
+        const role = session.kiosk
+          ? "KIOSK"
+          : session.userId
+            ? me().role
+            : "GUEST";
+        const unread = db.notifications.filter(
+          (n) => n.userId === session.userId && !n.read,
+        ).length;
+        $("clock").textContent = formatTime(now);
+        $("role").value = session.kiosk ? "KIOSK" : session.userId || "GUEST";
+        $("menu").innerHTML =
+          MENU[role]
+            .map(
+              ([id, label]) =>
+                `<button class="${session.screen === id ? "on" : ""}" onclick="go('${id}')">${label}
+     <small>${id === "UI-09" && unread ? `<b class="count">${unread}</b>` : id}</small></button>`,
+            )
+            .join("") +
+          (role === "GUEST" || role === "KIOSK"
+            ? ""
+            : `<button onclick="switchRole('GUEST')">Sign out <small>UI-01</small></button>`);
+        $("screen").innerHTML = SCREENS[session.screen]();
+      }
+
+      // Open a screen; param is the id of the booking, step, equipment or task to show
+      function go(screen, param) {
+        session.screen = screen;
+        session.param = param;
+        session.error = null;
+        session.message = null;
+        session.csv = null;
+        if (screen !== "UI-05" && screen !== "UI-14") session.form = {};
+        render();
+      }
+
+      // Run one service call; a rule code thrown by fail() becomes the error box
+      function attempt(action, successMessage) {
+        try {
+          action();
+          session.error = null;
+          if (successMessage) session.message = successMessage;
+        } catch (e) {
+          session.error = e.message;
+          session.message = null;
+        }
+        render();
+      }
+
+      // ---- demo bar: role switcher and clock ---------------------------------
+
+      function switchRole(value) {
+        session = { form: {} };
+        if (value === "KIOSK") {
+          session.kiosk = true;
+          go("UI-12");
+        } else if (value === "GUEST") go("UI-01");
+        else quickLogin(Number(value));
+      }
+      function advanceClock(hours) {
+        setClock(now + hours * HOUR);
+      }
+      function jumpTo(value) {
+        // "day-hour-minute" in December 2026
+        const [day, hour, minute] = value.split("-").map(Number);
+        setClock(T(12, day, hour, minute));
+      }
+      function setClock(time) {
+        if (time <= now) return;
+        now = time;
+        const events = runTimeEvents();
+        render();
+        if (events.length) session.message = events.join(" · ");
+        render();
+      }
+      function resetDemo() {
+        loadSampleData();
+        switchRole("GUEST");
+      }
+
+      // ---- UI-01 login --------------------------------------------------------
+
+      function quickLogin(userId) {
+        session = { form: {}, userId };
+        go(MENU[me().role][0][0]);
+      }
+      function doLogin() {
+        const user = db.users.find(
+          (u) => u.email === $("email").value.trim().toLowerCase(),
+        );
+        if (!user || $("password").value !== "demo123") {
+          session.form.email = $("email").value;
+          session.error = "INVALID_LOGIN";
+          return render();
+        }
+        quickLogin(user.id);
+      }
+
+      // ---- student: UI-03 to UI-09 ----------------------------------------------
+
+      function doSearch() {
+        session.form.search = $("search").value;
+        render();
+      }
+      // UI-05: when the dates change, show at once whether the window is free (only the message box is redrawn)
+      function checkWindow() {
+        session.form = {
+          start: $("start").value,
+          end: $("end").value,
+          purpose: $("purpose").value,
+        };
+        $("windowCheck").innerHTML = windowCheck(
+          session.param,
+          Date.parse(session.form.start),
+          Date.parse(session.form.end),
+        );
+      }
+      function submitBooking() {
+        checkWindow();
+        const f = session.form;
+        attempt(() => {
+          const b = createBooking(
+            session.userId,
+            session.param,
+            Date.parse(f.start),
+            Date.parse(f.end),
+            f.purpose,
+          );
+          go("UI-06");
+          session.message = `Booking #${b.id} submitted: waiting for supervisor approval.`;
+        });
+      }
+      function doCancel(bookingId) {
+        attempt(
+          () => cancelBooking(bookingId, session.userId),
+          `Booking #${bookingId} cancelled.`,
+        );
+      }
+      function markAllRead() {
+        db.notifications
+          .filter((n) => n.userId === session.userId)
+          .forEach((n) => {
+            n.read = true;
+          });
+        render();
+      }
+
+      // ---- approvers: UI-11 -----------------------------------------------------
+
+      function decide(stepId, decision) {
+        const bookingId = findById("steps", stepId).bookingId;
+        attempt(() => {
+          recordDecision(stepId, session.userId, decision, $("remarks").value);
+          go("UI-10");
+          session.message = `Request #${bookingId} ${decision.toLowerCase()}. Booking is now ${findById("bookings", bookingId).status.replace(/_/g, " ").toLowerCase()}.`;
+        });
+      }
+
+      // ---- locker: UI-12 and UI-13 (U1) -------------------------------------------
+
+      function scan() {
+        controllerOffline = $("offline").checked;
+        const token =
+          $("pass").value === "typed" ? $("typedToken").value : $("pass").value;
+        session.scanResult = validateScan(token, Number($("slot").value));
+        render();
+      }
+      function tryAgain() {
+        session.scanResult = null;
+        render();
+      }
+      function doorClosed(slotId, itemInside) {
+        onDoorEvent(slotId, itemInside);
+        session.scanResult = null;
+        render();
+      }
+      function loadItem(bookingId) {
+        const slotId = Number($("slotFor" + bookingId).value);
+        controllerOffline = false;
+        attempt(
+          () => loadSlot(slotId, bookingId),
+          `Slot ${two(slotId)} opened: place the item and close the door.`,
+        );
+      }
+      function doResetSlot(slotId) {
+        resetSlot(slotId);
+        render();
+      }
+
+      // ---- returns and maintenance: UI-14 to UI-17 ---------------------------------
+
+      function pickBarcode(code) {
+        session.form.barcode = code;
+        render();
+      }
+      function doReturn() {
+        session.form = {
+          barcode: $("barcode").value,
+          condition: $("condition").value,
+          severity: $("severity").value,
+          description: $("description").value,
+        };
+        const f = session.form;
+        attempt(() => {
+          session.returnResult = processReturn(
+            f.barcode,
+            f.condition,
+            f.severity,
+            f.description,
+          );
+          session.form = {};
+        });
+      }
+      function acknowledge(alertId) {
+        findById("alerts", alertId).status = "ACKNOWLEDGED";
+        render();
+      }
+      function schedule(alertId) {
+        const alert = findById("alerts", alertId);
+        const task = createTask(alert.equipmentId, "PREVENTIVE", null, alertId);
+        alert.status = "SCHEDULED";
+        go("UI-16", task.id);
+        session.message = `Preventive task #${task.id} created.`;
+        render();
+      }
+      function doStartTask(taskId) {
+        attempt(() => startTask(taskId, session.userId), "Task started.");
+      }
+      function setResult(itemId, result) {
+        findById("checklist", itemId).result = result;
+        session.error = null;
+        render();
+      }
+      function doCompleteTask(taskId) {
+        attempt(
+          () => completeTask(taskId),
+          "Task completed: the item is available again.",
+        );
+      }
+      function doLogFault(equipmentId) {
+        attempt(
+          () =>
+            logFault(
+              equipmentId,
+              $("faultText").value,
+              $("faultSeverity").value,
+            ),
+          "Fault logged: corrective task created.",
+        );
+      }
+
+      // ---- administrator: UI-18 to UI-21 -----------------------------------------
+
+      function retire(equipmentId) {
+        attempt(() => {
+          const e = findById("equipment", equipmentId);
+          if (
+            db.bookings.some(
+              (b) =>
+                b.equipmentId === e.id &&
+                ["ACTIVE", "OVERDUE"].includes(b.status),
+            )
+          )
+            fail("IN_USE");
+          e.status = "RETIRED";
+        }, "Equipment retired.");
+      }
+      function addEquipment() {
+        attempt(() => {
+          const name = $("newName").value.trim(),
+            barcode = $("newBarcode").value.trim();
+          if (!name || !barcode) fail("INVALID_VALUE");
+          if (db.equipment.some((e) => e.barcode === barcode))
+            fail("BARCODE_TAKEN");
+          db.equipment.push({
+            id: nextId("equipment"),
+            name,
+            barcode,
+            categoryId: Number($("newCategory").value),
+            labId: Number($("newLab").value),
+            status: "AVAILABLE",
+            hoursSinceService: 0,
+          });
+        }, "Equipment added.");
+      }
+      function saveCategory(categoryId) {
+        attempt(() => {
+          const category = findById("categories", categoryId);
+          for (const [key] of PARAMETERS) {
+            const value = Number($(key + categoryId).value);
+            if (!(value > 0)) fail("INVALID_VALUE");
+            category[key] = value;
+          }
+        }, "Parameters saved.");
+      }
+      function revoke(certificateId) {
+        findById("certificates", certificateId).status = "REVOKED";
+        render();
+      }
+      function addCertificate() {
+        attempt(() => {
+          const ref = $("certRef").value.trim(),
+            expiry = $("certExpiry").value;
+          if (!ref || !expiry) fail("INVALID_VALUE");
+          db.certificates.push({
+            id: nextId("certificates"),
+            studentId: Number($("certStudent").value),
+            ref,
+            expiry: Date.parse(expiry + "T23:59"),
+            status: "VALID",
+          });
+        }, "Certificate recorded.");
+      }
+      function pickMonth() {
+        session.form.month = $("month").value;
+        render();
+      }
+      function reportCsv(kind) {
+        const [year, month] = (session.form.month || "2026-12")
+          .split("-")
+          .map(Number);
+        return toCsv(
+          kind === "usage" ? usageReport(year, month) : fineReport(year, month),
+        );
+      }
+      function copyCsv(kind) {
+        session.csv = reportCsv(kind);
+        navigator.clipboard?.writeText(session.csv).catch(() => {});
+        render();
+      }
+      function downloadCsv(kind) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([reportCsv(kind)], { type: "text/csv" }),
+        );
+        link.download = `e-LabRent_${kind}_report.csv`;
+        link.click();
+      }
+
+      // ---- start ------------------------------------------------------------------
+
+      loadSampleData();
+      switchRole("GUEST");
+    </script>
+  </body>
+</html>
