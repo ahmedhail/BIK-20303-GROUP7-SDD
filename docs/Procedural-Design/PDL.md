@@ -1,22 +1,6 @@
 # PDL Pseudocode: e-LabRent
 
-Process Design Language (PDL) for the core modules of e-LabRent.
-The full component design is in Section 5.0 of the SDD (`archive/`).
-
-**Conventions:** keywords in CAPITALS · `←` assignment · `//` comment · `RAISE` stops the procedure with an error code.
-
-| # | Module | Procedure |
-|---|---|---|
-| 1 | Login | `login` |
-| 2 | Equipment booking | `createBooking` |
-| 3 | Smart locker release (U1) | `validateScan` |
-| 4 | Return, fine and risk check (U2) | `processReturn` |
-
----
-
 ## 1. Login
-
-**Input:** email, password · **Output:** session or error
 
 ```text
 PROCEDURE login(email, password)
@@ -34,8 +18,6 @@ END PROCEDURE
 ```
 
 ## 2. Equipment Booking
-
-**Input:** student, equipment, start, end, purpose · **Output:** new booking (PENDING_SUPERVISOR) or error
 
 ```text
 PROCEDURE createBooking(studentId, equipmentId, start, end, purpose)
@@ -63,8 +45,6 @@ END PROCEDURE
 ```
 
 ## 3. Smart Locker Release (U1)
-
-**Input:** QR token, slot · **Output:** slot opens, or access denied
 
 ```text
 PROCEDURE validateScan(token, slotId)
@@ -95,8 +75,6 @@ END PROCEDURE
 ```
 
 ## 4. Return, Fine and Risk Check (U2)
-
-**Input:** barcode, condition · **Output:** fine (if late), risk score, maintenance alert (if needed)
 
 ```text
 PROCEDURE processReturn(barcode, condition)
